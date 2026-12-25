@@ -4,7 +4,6 @@ import { supabase } from './lib/supabase';
 import PortfolioView from './components/templates/PortfolioView';
 import LenisProvider from './components/providers/LenisProvider';
 import GlassCursor from './components/atoms/GlassCursor';
-import SplashScreen from './components/atoms/SplashScreen';
 import CookieConsent from './components/organisms/CookieConsent';
 import PrivacyPolicy from './pages/legal/PrivacyPolicy';
 import TermsOfService from './pages/legal/TermsOfService';
@@ -75,7 +74,6 @@ function App() {
     <LenisProvider>
       <a href="#main" className="skip-link">Skip to main content</a>
       <GlassCursor />
-      <SplashScreen />
       <BrowserRouter>
         <CookieConsent />
         <Suspense fallback={<div style={{ height: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center', background: '#0a0a0a' }} />}>

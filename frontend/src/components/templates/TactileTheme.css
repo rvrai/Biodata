@@ -1,0 +1,149 @@
+/* Tactile porcelain/charcoal surfaces. The same structure serves both themes:
+ * directional upper-left light, soft lower-right depth, a fine edge highlight.
+ * All content, section order, and visibility remain supplied by the portfolio.
+ */
+.portfolio-shell {
+  --bg-primary: #111315;
+  --tactile-panel: #222529;
+  --tactile-tile: #292d32;
+  --tactile-edge: #34383d;
+  --tactile-shadow: 9px 13px 25px #050608bb,-6px -6px 19px #2c303353,inset 1px 1px 1px #ffffff1c,inset -1px -1px 1px #0000006b;
+  --tactile-small: 4px 6px 10px #050608aa,-3px -3px 7px #31353a66,inset 1px 1px 1px #ffffff21;
+  --tactile-press: inset 3px 4px 6px #050608b0,inset -2px -2px 5px #34383d80;
+  --glass-bg:#1d2023;
+  --glass-border:#35393c;
+  --text-primary:#f5f7f8;
+  --text-secondary:#bcc3ca;
+  --accent-primary:#c6d5e1;
+  --accent-secondary:#c6d5e1;
+  --accent-saffron:#c6ced6;
+}
+body.light-theme .portfolio-shell {
+  --bg-primary:#e8e9e9;
+  --tactile-panel:#f4f4f4;
+  --tactile-tile:#f7f7f7;
+  --tactile-edge:#fafaf9;
+  --tactile-shadow:10px 14px 24px #8b8e914f,-7px -7px 19px #ffffffd9,inset 1px 1px 2px #ffffffed,inset -1px -1px 1px #b2b5b81c;
+  --tactile-small:4px 6px 10px #999da34b,-3px -3px 8px #ffffffde,inset 1px 1px 1px #ffffffdb;
+  --tactile-press:inset 3px 4px 7px #a0a4a83d,inset -2px -2px 6px #ffffffd9;
+  --glass-bg:#efefee;
+  --glass-border:#d2d5d5;
+  --text-primary:#263044;
+  --text-secondary:#495463;
+  --accent-primary:#405568;
+  --accent-secondary:#405568;
+  --accent-saffron:#475568;
+}
+
+/* The portrait and name stay unframed: no panel, plaque, gradient or
+ * background layer. Depth belongs only to the portrait dots and controls. */
+.portfolio-shell #galaxy-canvas {opacity:.94;}
+.portfolio-shell .hero-assembly-name {
+  background:transparent!important;
+  border:none!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+}
+
+.portfolio-shell .portfolio-nav-shell {
+  position:fixed;z-index:100;top:29px;left:0;right:0;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  pointer-events:none;padding:0 14px;
+  transition:top .28s ease;
+}
+.portfolio-shell .portfolio-nav-shell.is-scrolled {top:15px;}
+.portfolio-shell .tactile-nav {
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  max-width:100%;padding:9px 13px;border-radius:30px;
+  background:var(--tactile-panel);border:1px solid var(--tactile-edge);
+  box-shadow:var(--tactile-shadow);pointer-events:auto;
+}
+.portfolio-shell .nav-brand {
+  font-family:inherit;font-size:clamp(13px,1.2vw,18px);font-weight:700;
+  color:var(--accent-primary);text-decoration:none;padding:4px 8px;
+  white-space:nowrap;
+}
+.portfolio-shell .nav-links {display:flex;align-items:center;gap:8px;}
+.portfolio-shell .nav-tile {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:38px;padding:8px 11px;border:1px solid var(--tactile-edge);
+  border-radius:12px;background:var(--tactile-tile);
+  box-shadow:var(--tactile-small);color:var(--text-primary);text-decoration:none;
+  text-transform:uppercase;letter-spacing:.05em;font-family:inherit;
+  font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer;
+  transition:color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+.portfolio-shell :is(.nav-home,.nav-contact,.nav-theme) {color:var(--accent-primary);}
+.portfolio-shell .nav-tile:hover {color:var(--accent-primary);transform:translateY(-1px);}
+.portfolio-shell .nav-tile:active,.portfolio-shell .nav-tile[aria-pressed=true],.portfolio-shell .nav-tile[aria-expanded=true] {
+  transform:translateY(1px);box-shadow:var(--tactile-press);
+}
+.portfolio-shell .mobile-menu-btn {display:none;}
+.portfolio-shell .mobile-nav-panel {
+  display:none;
+  width:min(430px,100%);padding:13px;gap:10px;
+  pointer-events:auto;
+  border-radius:22px;border:1px solid var(--tactile-edge);
+  background:var(--tactile-panel);box-shadow:var(--tactile-shadow);
+}
+
+/* Use the same material for real content cards and controls, keeping the
+ * project phone's dark screen as an intentional product mockup. */
+.portfolio-shell #main :is(.glass:not(.project-device),.hero-resume a) {
+  background:var(--tactile-panel)!important;
+  border-color:var(--tactile-edge)!important;
+  box-shadow:var(--tactile-shadow)!important;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+.portfolio-shell #hero :is(.orbit-icon .glass,.hero-resume a,.hover-lift) {
+  box-shadow:var(--tactile-small)!important;
+}
+.portfolio-shell #main .glass.hover-lift:hover {box-shadow:var(--tactile-small)!important;}
+.portfolio-shell #main .glass a:focus-visible,.portfolio-shell .nav-tile:focus-visible {outline:2px solid var(--accent-primary);outline-offset:3px;}
+.portfolio-shell #hero .hero-pagination > div {
+  background:var(--glass-border)!important;
+  box-shadow:var(--tactile-press);
+}
+.portfolio-shell #hero .hero-pagination > div[style*="24px"] {background:var(--accent-primary)!important;box-shadow:var(--tactile-small);}
+.portfolio-shell #hero .bg-ring {opacity:.15!important;}
+.portfolio-shell #hero .hero-title-slider > span {background:none!important;color:var(--text-primary)!important;-webkit-text-fill-color:var(--text-primary)!important;}
+.portfolio-shell #about .glass [style*="background-clip"] {background:none!important;color:var(--text-primary)!important;-webkit-text-fill-color:var(--text-primary)!important;}
+.portfolio-shell #contact :is(input:not([type=checkbox]),textarea) {
+  color:var(--text-primary)!important;
+  background:var(--glass-bg)!important;
+  border-color:var(--glass-border)!important;
+  box-shadow:var(--tactile-press)!important;
+}
+.portfolio-shell #contact ::placeholder {color:var(--text-secondary);opacity:.85;}
+.portfolio-shell footer {background:var(--tactile-panel)!important;box-shadow:inset 0 1px 0 var(--tactile-edge);}
+body.light-theme .portfolio-shell .project-device {
+  --text-primary:#f5f7f8;--text-secondary:#c6ced7;--glass-border:#536174;
+  --accent-primary:#d7e1e9;--accent-secondary:#d7e1e9;
+}
+.portfolio-shell .project-device {max-width:calc(100% - 20px);}
+@media (max-width:1100px) {
+  .portfolio-shell .nav-links {display:none;}
+  .portfolio-shell .mobile-menu-btn {display:inline-flex;}
+  .portfolio-shell .mobile-nav-panel {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:767px) {
+  .portfolio-shell .portfolio-nav-shell {top:19px;padding:0 10px;}
+  .portfolio-shell .tactile-nav {gap:6px;padding:7px;}
+  .portfolio-shell .nav-brand {padding:3px 4px;font-size:clamp(11px,3.5vw,14px);}
+  .portfolio-shell .nav-tile {min-height:36px;padding:7px;}
+  .portfolio-shell .mobile-nav-panel .nav-tile {min-height:42px;}
+  .portfolio-shell #main .section-padding {padding-inline:20px;}
+  .portfolio-shell #main #skills .glass {padding:1.3rem!important;}
+  .portfolio-shell #main #experience .glass {padding:1.3rem!important;}
+  .portfolio-shell #main #contact > div:last-child {grid-template-columns:minmax(0,1fr)!important;gap:2rem!important;}
+  .portfolio-shell #main #contact form {padding:1.5rem!important;}
+  .portfolio-shell #main #contact h2 {flex-wrap:wrap;font-size:2rem!important;}
+}
+
+.portfolio-shell .text-gradient {background:none!important;color:var(--text-primary)!important;-webkit-text-fill-color:var(--text-primary)!important;}
+.portfolio-shell .project-device {box-shadow:var(--tactile-shadow)!important;}
+body:has(.portfolio-shell) .portfolio-cursor-ring {border-color:#9baab8!important;background-color:#93a0aa22!important;box-shadow:0 2px 6px #00000025!important;}
+body:has(.portfolio-shell) .portfolio-cursor-dot {background-color:#8f9aa6!important;}
+@media (hover:none) and (pointer:coarse) {
+  body:has(.portfolio-shell) :is(.portfolio-cursor-ring,.portfolio-cursor-dot) {display:none;}
+}

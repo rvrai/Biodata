@@ -32,7 +32,7 @@ const GlassCursor = () => {
         body { cursor: none !important; }
         a, button, input, textarea { cursor: none !important; }
       `}</style>
-      <div 
+      <div className="portfolio-cursor-ring"
         style={{
           position: 'fixed',
           top: 0,
@@ -50,7 +50,7 @@ const GlassCursor = () => {
           transition: 'transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
         }}
       />
-      <div 
+      <div className="portfolio-cursor-dot"
         style={{
           position: 'fixed',
           top: 0,

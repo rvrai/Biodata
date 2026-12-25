@@ -21,7 +21,7 @@ const Experience = ({ experiences }) => {
           top: '20px',
           bottom: '20px',
           width: '2px',
-          background: 'linear-gradient(to bottom, transparent, var(--glass-border), transparent)'
+          background: 'var(--glass-border)'
         }} />
 
         {experiences?.map((exp, idx) => (

@@ -84,13 +84,13 @@ const About = () => {
           >
             <div style={{ display: 'flex', gap: '2rem', width: '100%', justifyContent: 'center' }}>
               <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: '3rem', fontWeight: 'bold', background: 'linear-gradient(to right, #00C6FF, #0072FF)', WebkitBackgroundClip: 'text', color: 'transparent' }}>
+                <div style={{ fontSize: '3rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>
                   <CountUp value={yearsExp} />
                 </div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '1px', marginTop: '5px' }}>Years Exp</div>
               </div>
               <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: '3rem', fontWeight: 'bold', background: 'linear-gradient(to right, #FF6A00, #EE0979)', WebkitBackgroundClip: 'text', color: 'transparent' }}>
+                <div style={{ fontSize: '3rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>
                   <CountUp value={appsShipped} />
                 </div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '1px', marginTop: '5px' }}>Apps Shipped</div>

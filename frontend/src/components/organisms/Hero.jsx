@@ -22,9 +22,23 @@ const FALLBACK_BUBBLES = [
   { label: 'Git', icon: '◆', color: '#f34f29', pos_x: '0px', pos_y: '480px' },
 ];
 
+// Actual backend-provided glyphs start in a broken, shuffled formation; their
+// layout slots never move and screen readers see the complete original text.
+const glyphOffsets = [ [-110,-64,-52], [85,75,42], [-45,92,-28], [120,-90,64], [48,-45,-39], [-120,50,50], [65,104,-60], [-80,-100,34] ];
+function assembledGlyphs(text, delay=0) {
+  let index=0;
+  const words=String(text).split(' ');
+  return words.map((word,w)=><span className="assembly-word" key={w}>{[...word].map((letter,i)=>{
+    const n=index++, [x,y,angle]=glyphOffsets[n%glyphOffsets.length];
+    return <span key={i} aria-hidden="true" className="assembly-letter"
+      style={{'--delay':`${delay+n%8*42}ms`,'--dx':`${x}px`,'--dy':`${y}px`,'--angle':`${angle}deg`}}>{letter}</span>;
+  })}{w<words.length-1?' ':''}</span>);
+}
+
 const Hero = ({ profile, section }) => {
   const [titles, setTitles] = useState(FALLBACK_TITLES);
   const [titleIdx, setTitleIdx] = useState(0);
+  const name=profile?.name || "Raj Vaibhav Rai";
   const [config, setConfig] = useState(FALLBACK_CONFIG);
   const [bubbles, setBubbles] = useState(FALLBACK_BUBBLES);
 
@@ -48,9 +62,10 @@ const Hero = ({ profile, section }) => {
   }, []);
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const interval = setInterval(() => {
       setTitleIdx(prev => (prev + 1) % titles.length);
-    }, 3000);
+    }, 4700);
     return () => clearInterval(interval);
   }, [titles]);
 
@@ -76,7 +91,7 @@ const Hero = ({ profile, section }) => {
 
       {/* Orbiting Tech Icons - Dynamic from DB */}
       {bubbles.map((bubble, i) => (
-        <div key={bubble.id || i} className="orbit-icon" style={{ top: '50%', left: '50%', transform: `translate(calc(-50% + ${bubble.pos_x}), calc(-50% + ${bubble.pos_y}))`, animationDelay: `${i * 0.3}s` }}>
+        <div key={bubble.id || i} className={`orbit-icon ${parseFloat(bubble.pos_x)>0 && Math.abs(parseFloat(bubble.pos_y))<200?"portrait-clear":""}`} style={{ top: '50%', left: '50%', transform: `translate(calc(-50% + ${bubble.pos_x}), calc(-50% + ${bubble.pos_y}))`, animationDelay: `${i * 0.3}s` }}>
           <div className="glass" style={{ padding: '8px', borderRadius: '12px' }}><span style={{ color: bubble.color, fontSize: '14px', fontWeight: 'bold' }}>{bubble.icon}</span></div>
           <span style={{ fontSize: '10px', color: bubble.color, marginTop: '4px' }}>{bubble.label}</span>
         </div>
@@ -91,12 +106,10 @@ const Hero = ({ profile, section }) => {
 
       {/* Main Content */}
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1 }}
+        className="hero-actual-content"
         style={{ maxWidth: '900px', width: '100%', zIndex: 2, position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center' }}
       >
-        <p style={{ 
+        <p className="hero-assembly-piece hero-greeting" style={{
           color: 'var(--text-secondary)', 
           fontSize: '1rem', 
           letterSpacing: '0.4em', 
@@ -106,7 +119,7 @@ const Hero = ({ profile, section }) => {
         }}>
           {config.greeting}
         </p>
-        <h1 
+        <h1 aria-label={name} className="hero-assembly-name"
           style={{ 
             fontSize: 'clamp(2.5rem, 8vw, 5.5rem)', 
             fontWeight: '700', 
@@ -117,39 +130,38 @@ const Hero = ({ profile, section }) => {
             whiteSpace: 'nowrap'
           }}
         >
-          {profile?.name || 'Ayush Raj'}
+          {assembledGlyphs(name,60)}
         </h1>
-        <h2 style={{ fontSize: 'clamp(1rem, 3vw, 1.5rem)', color: 'var(--text-secondary)', marginBottom: '1rem', fontWeight: '400', whiteSpace: 'nowrap' }} dangerouslySetInnerHTML={{ __html: config.subtitle.replace(/<accent>/g, '<span style="color: var(--accent-primary)">').replace(/<\/accent>/g, '</span>') }} />
+        <h2 className="hero-assembly-piece hero-subtitle" style={{ fontSize: 'clamp(1rem, 3vw, 1.5rem)', color: 'var(--text-secondary)', marginBottom: '1rem', fontWeight: '400', whiteSpace: 'nowrap' }} dangerouslySetInnerHTML={{ __html: config.subtitle.replace(/<accent>/g, '<span style="color: var(--accent-primary)">').replace(/<\/accent>/g, '</span>') }} />
         
         {/* In-flow Gradient Text Slider */}
-        <div style={{ width: '100%', display: 'flex', justifyContent: 'center', position: 'relative', height: 'clamp(4rem, 15vw, 9.5rem)', margin: '0.5rem 0 1rem 0' }}>
+        <div className="hero-assembly-piece hero-title-slider" style={{ width: '100%', display: 'flex', justifyContent: 'center', position: 'relative', height: 'clamp(4rem, 15vw, 9.5rem)', margin: '0.5rem 0 1rem 0' }}>
           <AnimatePresence mode="wait">
             <motion.span 
               key={titleIdx}
+              aria-label={titles[titleIdx]}
               initial={{ y: 30, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -30, opacity: 0 }}
               transition={{ duration: 0.4 }}
               style={{
                 position: 'absolute',
-                fontSize: 'clamp(2.5rem, 11vw, 8.5rem)',
+                fontSize: 'clamp(2.2rem, 7vw, 6.5rem)',
                 fontFamily: 'Comfortaa',
                 fontWeight: '700',
-                background: 'linear-gradient(to right, var(--accent-saffron), var(--accent-primary))',
-                WebkitBackgroundClip: 'text',
-                color: 'transparent',
+                color: 'var(--text-primary)',
                 whiteSpace: 'nowrap',
                 lineHeight: '1.1',
                 letterSpacing: '-0.02em'
               }}
             >
-              {titles[titleIdx]}
+              {assembledGlyphs(titles[titleIdx],180)}
             </motion.span>
           </AnimatePresence>
         </div>
 
         {/* Pagination Dots Slider */}
-        <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', margin: '0.5rem 0 2.5rem 0' }}>
+        <div className="hero-assembly-piece hero-pagination" style={{ display: 'flex', gap: '8px', justifyContent: 'center', margin: '0.5rem 0 2.5rem 0' }}>
           {titles.map((_, idx) => (
             <div 
               key={idx}
@@ -166,7 +178,7 @@ const Hero = ({ profile, section }) => {
           ))}
         </div>
 
-        <p style={{ 
+        <p className="hero-assembly-piece hero-description" style={{
           fontSize: 'clamp(0.9rem, 2vw, 1.1rem)', 
           color: 'var(--text-secondary)',
           maxWidth: '600px',
@@ -176,7 +188,7 @@ const Hero = ({ profile, section }) => {
           Building scalable, high-performance mobile applications using modern <span style={{color: '#fff', fontWeight: 'bold'}}>Android architecture</span> and <span style={{color: '#fff', fontWeight: 'bold'}}>practices.</span>
         </p>
 
-        <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center', justifyItems: 'center', flexWrap: 'wrap' }}>
+        <div className="hero-assembly-piece hero-resume" style={{ display: 'flex', gap: '1.5rem', alignItems: 'center', justifyItems: 'center', flexWrap: 'wrap' }}>
           <a href={config.cta_link} download className="glass hover-lift" style={{ 
             display: 'flex', alignItems: 'center', gap: '10px',
             padding: '0.8rem 1.5rem', borderRadius: '30px', color: 'var(--accent-primary)', textDecoration: 'none',

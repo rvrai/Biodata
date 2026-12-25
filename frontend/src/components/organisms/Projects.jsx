@@ -31,7 +31,7 @@ const Projects = () => {
 
       {/* Mobile Skeleton */}
       <div 
-        className="glass glow-cyan"
+        className="glass glow-cyan project-device"
         style={{
           width: '380px',
           height: '780px',
@@ -39,7 +39,7 @@ const Projects = () => {
           border: '8px solid #1a1a2e',
           position: 'relative',
           overflow: 'hidden',
-          background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%)',
+          background: '#20252b',
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 40px rgba(0, 217, 255, 0.2)'
         }}
       >
@@ -100,7 +100,7 @@ const Projects = () => {
 
                 {/* Featured Widget (Real Phone Widget Aesthetic) */}
                 <div style={{
-                  background: 'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.02) 100%)',
+                  background: '#30363e',
                   borderRadius: '20px',
                   padding: '15px',
                   marginBottom: '30px',
@@ -114,7 +114,7 @@ const Projects = () => {
                     width: '50px', 
                     height: '50px', 
                     borderRadius: '12px', 
-                    background: 'linear-gradient(135deg, #00C6FF, #0072FF)',
+                    background: '#506775',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -301,7 +301,7 @@ const Projects = () => {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
                   {socialLinks?.map(link => (
                     <a key={link.id} href={link.url} target="_blank" rel="noreferrer" style={{
-                      background: 'linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.02))',
+                      background: '#30363e',
                       borderRadius: '20px',
                       padding: '25px 10px',
                       display: 'flex',
@@ -339,7 +339,7 @@ const Projects = () => {
               >
                 <div style={{ 
                   width: '90px', height: '90px', borderRadius: '50%', 
-                  background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
+                  background: '#506775',
                   display: 'flex', justifyContent: 'center', alignItems: 'center',
                   fontSize: '2.5rem', marginBottom: '15px',
                   boxShadow: '0 0 20px rgba(0, 217, 255, 0.4)'
