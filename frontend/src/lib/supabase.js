@@ -207,7 +207,7 @@ const SEED_CONTENT_ENTRIES = [
     section: 'project',
     locale: 'en',
     project_name: 'HappyMob',
-    project_description: "Business directory for discovering and registering local businesses.",
+    project_description: "Built and shipped the Android directory for minority-owned businesses from scratch, including business registration, user and business profiles, directory listings and nearby business search.",
     project_url: "https://play.google.com/store/apps/details?id=com.app.happy_mob",
     project_icon: "/project-icons/happymob.webp",
     project_tags: ['Android','Kotlin'],
@@ -233,7 +233,7 @@ const SEED_CONTENT_ENTRIES = [
     section: 'project',
     locale: 'en',
     project_name: 'DolledUp',
-    project_description: "Social shopping application connecting content and shopping.",
+    project_description: "Built and shipped the Android social shopping app from scratch. Integrated products into posts and stories so shoppers could purchase items directly from content.",
     project_url: "https://play.google.com/store/apps/details?id=com.app.dolledup",
     project_tags: ['Kotlin','MVVM','Firebase','REST APIs'],
     approved: true,
@@ -245,7 +245,7 @@ const SEED_CONTENT_ENTRIES = [
     section: 'project',
     locale: 'en',
     project_name: 'Magenative Shopify App',
-    project_description: "Mobile commerce app builder for Shopify stores.",
+    project_description: "Led the team responsible for third-party feature integrations in the Shopify mobile app builder. Coordinated implementation across platforms.",
     project_url: "https://play.google.com/store/apps/details?id=com.magenative.app",
     project_icon: "/project-icons/magenative-shopify.webp",
     project_tags: ['Java','Kotlin','APIs','Push Notifications'],
@@ -257,8 +257,9 @@ const SEED_CONTENT_ENTRIES = [
     id: 'offline-entry-13',
     section: 'project',
     locale: 'en',
-    project_name: 'WooCommerce mobile development',
-    project_description: 'Commerce application development. Public project link not verified.',
+    project_name: 'MageNative WooCommerce',
+    project_icon: '🛒',
+    project_description: 'Built the Android storefront app from scratch, including dynamic pages, wishlist, cart, checkout and payment modules. Integrated multiple payment gateways to offer shoppers a choice of payment methods.',
     project_url: '#',
     project_tags: [],
     approved: true,
@@ -277,17 +278,6 @@ const SEED_CONTENT_ENTRIES = [
     approved: true,
     order: 5,
     created_at: "2026-05-02T09:58:39.754812+00:00"
-  },
-  {
-    id: 'offline-entry-15',
-    section: 'project',
-    locale: 'en',
-    project_name: 'Government software',
-    project_description: "Not publicly available.",
-    project_tags: [],
-    approved: true,
-    order: 6,
-    created_at: "2026-05-02T09:58:39.754812+00:00"
   }
 ].map(entry=>entry.section==='project'?withPublicFallbackMetadata(entry):entry);
 
@@ -297,8 +287,9 @@ const SEED_ABOUT_CONFIG = [{
   tagline: 'Who I Am',
   bio: '',
   years_exp: '7+',
-  apps_shipped: '8+',
-  downloads: '1M+',
+  apps_shipped: '—',
+  downloads: '—',
+  focus_area: 'Android · Kotlin',
   pillars: [
     { title: 'Growth', desc: 'Constant learning and exploring new paradigms.' },
     { title: 'Focus', desc: 'Deep work on efficiency and precision in every layer built.' },

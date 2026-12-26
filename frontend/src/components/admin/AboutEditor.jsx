@@ -41,8 +41,7 @@ const AboutEditor = () => {
         location: config.location,
         tagline: config.tagline,
         years_exp: config.years_exp,
-        apps_shipped: config.apps_shipped,
-        downloads: config.downloads,
+        focus_area: config.focus_area,
         pillars: config.pillars,
         updated_at: new Date().toISOString(),
       }).eq('id', config.id);
@@ -88,12 +87,8 @@ const AboutEditor = () => {
           <input style={inputStyle} value={config.years_exp || ''} onChange={e => update('years_exp', e.target.value)} />
         </div>
         <div>
-          <label style={labelStyle}>Apps Shipped (e.g. "8+")</label>
-          <input style={inputStyle} value={config.apps_shipped || ''} onChange={e => update('apps_shipped', e.target.value)} />
-        </div>
-        <div style={{ gridColumn: 'span 2' }}>
-          <label style={labelStyle}>Downloads Impact (e.g. "1M+")</label>
-          <input style={inputStyle} value={config.downloads || ''} onChange={e => update('downloads', e.target.value)} />
+          <label style={labelStyle}>Core Expertise</label>
+          <input style={inputStyle} value={config.focus_area || ''} onChange={e => update('focus_area', e.target.value)} />
         </div>
       </div>
 

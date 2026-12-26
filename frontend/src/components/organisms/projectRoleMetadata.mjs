@@ -6,7 +6,7 @@ const PUBLIC_FALLBACK_FACTS = new Map([
   ['Kido Protect Parental Control', ['Accessibility Developer',15]],
   ['DolledUp', ['Developer',4]],
   ['Magenative Shopify App', ['Team Leader/Developer',5]],
-  ['WooCommerce mobile development', ['Solo Developer',1]],
+  ['MageNative WooCommerce', ['Solo Developer',1]],
   ['Classical Archive', ['Developer',2]],
 ]);
 export function withPublicFallbackMetadata(project) {

@@ -113,7 +113,9 @@ const ProjectsEditor = () => {
     const { error } = await supabase.from('content_entries')
       .update({ deleted_at: new Date().toISOString() })
       .eq('id', id);
-    if (!error) fetchItems();
+    if (error) { setMsg('Error: ' + error.message); return; }
+    setMsg('Deleted!');
+    await fetchItems();
   };
 
   if (loading) return <div style={{ color: 'var(--text-secondary)', padding: '2rem' }}>Loading...</div>;

@@ -1,0 +1,45 @@
+.portfolio-mascot-layer{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden;contain:layout paint style;}
+.portfolio-mascot{position:absolute;left:0;top:0;width:54px;height:54px;visibility:hidden;filter:drop-shadow(0 3px 3px #0006);}
+.portfolio-mascot-rope{position:absolute;top:0;left:0;width:1px;height:1px;transform-origin:top;background:var(--text-secondary,#8f9996);opacity:.8;border-radius:2px;}
+.portfolio-mascot-rope[hidden]{display:none;}
+@media(prefers-reduced-motion:reduce){.portfolio-mascot-layer{display:none;}}
+
+/* Articulated local animation, independent of viewport travel. */
+.chirpy-body{transform-box:fill-box;transform-origin:center bottom;}
+.chirpy-head{transform-origin:40px 41px;}
+.chirpy-tail{transform-origin:53px 59px;}
+.chirpy-left-arm{transform-origin:23px 46px;}
+.chirpy-right-arm{transform-origin:57px 46px;}
+.chirpy-left-leg{transform-origin:33px 60px;}
+.chirpy-right-leg{transform-origin:47px 60px;}
+.chirpy-left-ear{transform-origin:24px 22px;}
+.chirpy-right-ear{transform-origin:56px 22px;}
+.chirpy-eyes{transform-origin:40px 31px;}
+[data-state="sitting"] .chirpy-body{animation:chirpy-breathe 2.4s ease-in-out 4;}
+[data-state="sitting"] .chirpy-head{animation:chirpy-look 4.8s ease-in-out 2;}
+[data-state="sitting"] .chirpy-eyes{animation:chirpy-blink 3.1s ease-in-out 3;}
+[data-state="sitting"] .chirpy-tail{animation:chirpy-tail 1.4s ease-in-out 6;}
+[data-state="sitting"] .chirpy-right-arm{animation:chirpy-wave 4.8s ease-in-out 2;}
+[data-state="sitting"] .chirpy-right-ear{animation:chirpy-ear 3.2s ease-in-out 3;}
+[data-state="drop"] .chirpy-body,[data-state="hop"] .chirpy-body{animation:chirpy-land .48s ease-out 1;}
+[data-state="drop"] .chirpy-left-arm,[data-state="hop"] .chirpy-left-arm{animation:chirpy-step .24s ease-in-out 2 alternate;}
+[data-state="drop"] .chirpy-right-arm,[data-state="hop"] .chirpy-right-arm{animation:chirpy-step .24s ease-in-out 2 alternate-reverse;}
+[data-state="drop"] .chirpy-left-leg,[data-state="hop"] .chirpy-left-leg{animation:chirpy-leg-step .24s ease-in-out 2 alternate-reverse;}
+[data-state="drop"] .chirpy-right-leg,[data-state="hop"] .chirpy-right-leg{animation:chirpy-leg-step .24s ease-in-out 2 alternate;}
+[data-state="climb"] .chirpy-left-arm{animation:chirpy-climb-left .205s ease-in-out 4 alternate;}
+[data-state="climb"] .chirpy-right-arm{animation:chirpy-climb-right .205s ease-in-out 4 alternate-reverse;}
+[data-state="climb"] .chirpy-left-leg{animation:chirpy-leg-step .205s ease-in-out 4 alternate;}
+[data-state="climb"] .chirpy-right-leg{animation:chirpy-leg-step .205s ease-in-out 4 alternate-reverse;}
+[data-state="climb"] .chirpy-head{transform:rotate(-8deg);}
+@keyframes chirpy-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.015,.965) translateY(1px)}}
+@keyframes chirpy-look{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}70%{transform:rotate(7deg)}}
+@keyframes chirpy-blink{0%,44%,52%,100%{transform:scaleY(1)}48%{transform:scaleY(.12)}}
+@keyframes chirpy-tail{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(14deg)}}
+@keyframes chirpy-wave{0%,25%,55%,100%{transform:rotate(0)}36%,48%{transform:rotate(-65deg)}42%{transform:rotate(-45deg)}}
+@keyframes chirpy-ear{0%,75%,100%{transform:rotate(0)}83%{transform:rotate(13deg)}}
+@keyframes chirpy-land{0%{transform:scale(.9,1.13)}78%{transform:scale(1.13,.83)}100%{transform:scale(1)}}
+@keyframes chirpy-step{from{transform:rotate(-25deg)}to{transform:rotate(25deg)}}
+@keyframes chirpy-leg-step{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+@keyframes chirpy-climb-left{from{transform:rotate(130deg)}to{transform:rotate(55deg)}}
+@keyframes chirpy-climb-right{from{transform:rotate(-130deg)}to{transform:rotate(-55deg)}}
+@media(prefers-reduced-motion:reduce){.portfolio-mascot-layer *{animation:none!important}}
