@@ -5,8 +5,7 @@ const DEFAULT_ABOUT = {
   location: 'Noida, INDIA',
   tagline: 'Who I Am',
   years_exp: '7+',
-  apps_shipped: '8+',
-  downloads: '1M+',
+  focus_area: 'Android · Kotlin',
   pillars: [
     { title: 'Growth', desc: 'Constant learning and exploring new paradigms.' },
     { title: 'Focus', desc: 'Deep work on efficiency and precision in every layer built.' },

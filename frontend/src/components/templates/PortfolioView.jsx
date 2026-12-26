@@ -1,4 +1,4 @@
-import {useState,useCallback} from 'react';
+import {useState,useCallback,lazy,Suspense} from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import SplashScreen from '../atoms/SplashScreen';
 import GalaxyBackground from '../atoms/GalaxyBackground';
@@ -15,12 +15,17 @@ import Footer from '../organisms/Footer';
 import useSectionMeta from '../../hooks/useSectionMeta';
 import '../../App.css';
 import './TactileTheme.css';
+import {mascotEnabled,visiblePageSections} from '../mascot/mascotMotion.mjs';
+const MascotCompanion=lazy(()=>import('../mascot/MascotCompanion.jsx'));
+// Preview-only until the owner approves the character and an admin toggle.
+const mascotPreview=()=>new URLSearchParams(window.location.search).get('mascot')==='preview';
 
 const PortfolioView = () => {
   const { data, error } = usePortfolio();
   const [pageReady,setPageReady]=useState(false);
   const openingReady=useCallback(()=>setPageReady(true),[]);
-  const sectionIds = (data?.sections || [])
+  const pageSections=visiblePageSections(data?.sections);
+  const sectionIds = pageSections
     .filter((s) => s.is_visible && s.section_type !== 'footer')
     .map((s) => s.section_type);
   const activeSection = useSectionMeta(sectionIds);
@@ -31,10 +36,11 @@ const PortfolioView = () => {
     <SplashScreen onReady={openingReady} pageReady={pageReady}>
       {data?.site_config?.enable_particles && <GalaxyBackground variant={activeSection} activate={pageReady} />}
       
-      {data?.sections && <Navbar profile={data.profile} sections={data.sections} activeSection={activeSection} />}
+      {data?.sections && <Navbar profile={data.profile} sections={pageSections} activeSection={activeSection} />}
       
+      {pageReady && (mascotPreview() || mascotEnabled(data?.sections,data?.sectionsFresh===true)) && <Suspense fallback={null}><MascotCompanion/></Suspense>}
       <main id="main">
-        {data?.sections?.map(section => {
+        {pageSections.map(section => {
           if (!section.is_visible) return null;
           
           switch(section.section_type) {

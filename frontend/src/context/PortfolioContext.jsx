@@ -87,7 +87,7 @@ const LOCAL_DATA = {
       id: 'offline-rupyz', name: "Rupyz", project_icon:"/project-icons/rupyz.webp", project_url:"https://play.google.com/store/apps/details?id=com.app.rupyz", role:"Lead Developer", description:"Android field-sales and mobile ordering application. Built and shipped Beat, Expense (TA/DA/Other), Location Hierarchy, Customer Module, Dynamic Forms and Cart Module.", tech_stack:["Kotlin","Java","Android","Jetpack","MVVM"], is_featured:true
     },
     {
-      id: 1, name: "HappyMob", project_icon:"/project-icons/happymob.webp", project_url:"https://play.google.com/store/apps/details?id=com.app.happy_mob", description: "Business directory for discovering and registering local businesses.",
+      id: 1, name: "HappyMob", project_icon:"/project-icons/happymob.webp", project_url:"https://play.google.com/store/apps/details?id=com.app.happy_mob", description: "Built and shipped the Android directory for minority-owned businesses from scratch, including business registration, user and business profiles, directory listings and nearby business search.",
       tech_stack: ["Android", "Kotlin"], is_featured: true
     },
     {
@@ -95,24 +95,20 @@ const LOCAL_DATA = {
       tech_stack: ["Kotlin", "Jetpack", "Firebase"], is_featured: true, playstore_url: "#"
     },
     {
-      id: 3, name: "DolledUp", project_url:"https://play.google.com/store/apps/details?id=com.app.dolledup", description: "Social shopping application connecting content and shopping.",
+      id: 3, name: "DolledUp", project_url:"https://play.google.com/store/apps/details?id=com.app.dolledup", description: "Built and shipped the Android social shopping app from scratch. Integrated products into posts and stories so shoppers could purchase items directly from content.",
       tech_stack: ["Kotlin", "MVVM", "Firebase", "REST APIs"], is_featured: true, playstore_url: "#"
     },
     {
-      id: 4, name: "Magenative Shopify App", project_icon:"/project-icons/magenative-shopify.webp", project_url:"https://play.google.com/store/apps/details?id=com.magenative.app", description: "Mobile commerce app builder for Shopify stores.",
+      id: 4, name: "Magenative Shopify App", project_icon:"/project-icons/magenative-shopify.webp", project_url:"https://play.google.com/store/apps/details?id=com.magenative.app", description: "Led the team responsible for third-party feature integrations in the Shopify mobile app builder. Coordinated implementation across platforms.",
       tech_stack: ["Java", "Kotlin", "APIs", "Push Notifications"], is_featured: true, playstore_url: "#"
     },
     {
-      id: 5, name: "WooCommerce mobile development", description: "Commerce application development. Public project link not verified.",
+      id: 5, name: "MageNative WooCommerce", project_icon: "🛒", description: "Built the Android storefront app from scratch, including dynamic pages, wishlist, cart, checkout and payment modules. Integrated multiple payment gateways to offer shoppers a choice of payment methods.",
       tech_stack: [], is_featured: false, playstore_url: "#"
     },
     {
       id: 6, name: "Classical Archive", project_url:"https://play.google.com/store/apps/details?id=com.classicalarchives", project_icon:"/project-icons/classical-archives.webp", description: "Android classical music streaming application with a catalog of recorded works and playback.",
       tech_stack: ["Android", "Streaming"], is_featured: false, playstore_url: "#"
-    },
-    {
-      id: 7, name: "Government software", description: "Not publicly available.",
-      tech_stack: [], is_featured: false
     }
   ].map(withPublicFallbackMetadata),
   education: [
@@ -140,6 +136,7 @@ export const PortfolioProvider = ({ children }) => {
       try {
         let entries = null;
         let sections = null;
+        let sectionsFresh = false;
         let skillsData = null;
         let socialData = null;
         let certificatesData = null;
@@ -148,7 +145,7 @@ export const PortfolioProvider = ({ children }) => {
           const { supabase } = await import('../lib/supabase.js');
           
           const [entriesResult, sectionsResult, skillsResult, socialResult, certsResult] = await Promise.all([
-            supabase.from('content_entries').select('*').is('deleted_at', null).order('order', { ascending: true }).order('id', { ascending: true }),
+            supabase.from('content_entries').select('*').eq('approved', true).is('deleted_at', null).order('order', { ascending: true }).order('id', { ascending: true }),
             supabase.from('sections').select('*').order('order', { ascending: true }),
             supabase.from('skills').select('*').eq('is_visible', true).order('order', { ascending: true }),
             supabase.from('social_links').select('*').eq('is_visible', true).order('order', { ascending: true }),
@@ -160,6 +157,7 @@ export const PortfolioProvider = ({ children }) => {
 
           entries = entriesResult.data;
           sections = sectionsResult.data;
+          sectionsFresh = true;
           skillsData = skillsResult.data || [];
           socialData = socialResult.data || [];
           certificatesData = certsResult.data || [];
@@ -179,7 +177,8 @@ export const PortfolioProvider = ({ children }) => {
           }
         }
         
-        if (entries && entries.length > 0) {
+        if (Array.isArray(entries)) {
+          entries = entries.filter(entry => entry.approved === true && entry.deleted_at == null);
           const newProfile = entries.find(e => e.section === 'personal_info');
           const profile = newProfile ? {
             name: newProfile.name || LOCAL_DATA.profile.name,
@@ -226,9 +225,10 @@ export const PortfolioProvider = ({ children }) => {
           setData({
             ...LOCAL_DATA,
             sections: sections && sections.length > 0 ? sections : LOCAL_DATA.sections,
+            sectionsFresh,
             profile,
             experience: experience.length > 0 ? experience : LOCAL_DATA.experience,
-            projects: projects.length > 0 ? projects : LOCAL_DATA.projects,
+            projects,
             education: education.length > 0 ? education : LOCAL_DATA.education,
             skills: skillsData && skillsData.length > 0 ? skillsData : LOCAL_DATA.skills,
             certificates: certificatesData || [],

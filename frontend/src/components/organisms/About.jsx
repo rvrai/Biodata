@@ -11,8 +11,8 @@ const About = () => {
 
   const pillars = about.pillars || [];
   const yearsExp = about.years_exp;
-  const appsShipped = about.apps_shipped;
-  const downloads = about.downloads;
+  const projectCount = data?.projects?.length ?? 0;
+  const focusArea = about.focus_area || 'Android · Kotlin';
   const location = about.location || profile?.location || 'India';
 
   return (
@@ -83,13 +83,13 @@ const About = () => {
               </div>
               <div style={{ textAlign: 'center' }}>
                 <div style={{ fontSize: '3rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>
-                  <CountUp value={appsShipped} />
+                  <CountUp value={projectCount} />
                 </div>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '1px', marginTop: '5px' }}>Apps Shipped</div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '1px', marginTop: '5px' }}>Projects Listed</div>
               </div>
             </div>
             <div style={{ marginTop: '25px', fontSize: '0.95rem', color: 'var(--accent-saffron)', fontFamily: 'JetBrains Mono', textAlign: 'center', background: 'rgba(255,106,0,0.1)', padding: '8px 15px', borderRadius: '20px' }}>
-              🚀 {downloads} Downloads Impact
+              🚀 {focusArea}
             </div>
           </div>
         </div>
