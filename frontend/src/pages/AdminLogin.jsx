@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { supabase } from '../lib/supabase';
+import {Link,useLocation} from 'react-router-dom';
 
 const AdminLogin = ({ onLogin, accessError }) => {
+  const location=useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -45,9 +47,12 @@ const AdminLogin = ({ onLogin, accessError }) => {
       >
         <h2 style={{ textAlign: 'center', color: 'var(--accent-primary)', marginBottom: '1rem' }}>Admin Access</h2>
         
+        {new URLSearchParams(location.search).get('password-reset')==='complete'&&<p role="status">Password updated. Sign in using your new password.</p>}
         {(error || accessError) && <div role="alert" style={{ color: '#ef4444', textAlign: 'center' }}>{error || accessError}</div>}
         
         <input 
+          aria-label="Registered email"
+          autoComplete="email"
           type="email" 
           value={email} 
           onChange={(e) => setEmail(e.target.value)} 
@@ -63,6 +68,8 @@ const AdminLogin = ({ onLogin, accessError }) => {
           }} 
         />
         <input 
+          aria-label="Password"
+          autoComplete="current-password"
           type="password" 
           value={password} 
           onChange={(e) => setPassword(e.target.value)} 
@@ -92,6 +99,7 @@ const AdminLogin = ({ onLogin, accessError }) => {
         >
           Login
         </button>
+        <Link to="/admin/forgot-password" style={{color:"var(--accent-primary)",textAlign:"center"}}>Forgot password?</Link>
       </form>
     </div>
   );

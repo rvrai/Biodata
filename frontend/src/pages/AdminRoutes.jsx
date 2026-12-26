@@ -1,18 +1,25 @@
 import {useEffect,useRef,useState,lazy,Suspense} from 'react';
 import {Routes,Route,Navigate} from 'react-router-dom';
-import {supabase} from '../lib/supabase';
+import {supabase,recoveryMode} from '../lib/supabase';
 import DatabaseRecovery from './DatabaseRecovery';
+import {consumeResetCompleted} from '../lib/passwordRecovery.mjs';
 const AdminLogin=lazy(()=>import('./AdminLogin'));
 const AdminDashboard=lazy(()=>import('./AdminDashboard'));
+const AdminPasswordReset=lazy(()=>import('./AdminPasswordReset'));
+const returnedFromReset=!recoveryMode&&consumeResetCompleted();
+const resetSignOut=returnedFromReset?supabase.auth.signOut({scope:'local'}).catch(()=>{}):Promise.resolve();
 const Placeholder=()=> <div role="status" aria-live="polite" style={{minHeight:'100vh',background:'#20242a',color:'#fff',display:'grid',placeItems:'center'}}>Verifying access…</div>;
-export default function AdminRoutes(){
+function NormalAdminRoutes(){
  const [status,setStatus]=useState('checking');
  const refreshRef=useRef(()=>{});
+ const needsFreshLogin=useRef(returnedFromReset);
  useEffect(()=>{
-   let active=true,revision=0,subscription;
+   let active=true,revision=0,subscription,recoveryBlocked=false;
    const clear=(reason='anonymous')=>{localStorage.removeItem('adminToken');if(active)setStatus(reason);};
    const refresh=async()=>{
      const run=++revision;
+     if(recoveryBlocked){clear();return;}
+     if(needsFreshLogin.current){await resetSignOut;if(active&&run===revision)clear();return;}
      try{
        const result=await supabase.auth.getSession();const session=result.data?.session;
        if(!active||run!==revision)return;
@@ -30,13 +37,24 @@ export default function AdminRoutes(){
    };
    refreshRef.current=refresh;
    // Defer provider calls until the auth callback returns to avoid re-entrant locks.
-   try{subscription=supabase.auth.onAuthStateChange((event,session)=>{if(!active)return;if(!session){++revision;clear();}else setTimeout(()=>{if(active)refresh()},0);}).data.subscription;}
+   try{subscription=supabase.auth.onAuthStateChange((event,session)=>{if(!active)return;if(event==='PASSWORD_RECOVERY'){recoveryBlocked=true;++revision;clear();setTimeout(()=>{supabase.auth.signOut({scope:'local'}).catch(()=>{}).finally(()=>window.location.replace('/admin/forgot-password'));},0);return;}if(!session){++revision;clear();}else setTimeout(()=>{if(active)refresh()},0);}).data.subscription;}
    catch{clear();}
    refresh();
    return()=>{active=false;++revision;refreshRef.current=()=>{};subscription?.unsubscribe();};
  },[]);
  return <><DatabaseRecovery onReady={()=>refreshRef.current()}/>{status==='checking'?<Placeholder/>:<Suspense fallback={<Placeholder/>}><Routes>
-   <Route path="login" element={status==='authenticated'?<Navigate to="/admin" replace/>:<AdminLogin accessError={status==='forbidden'?'This account is not authorized for admin access.':null} onLogin={()=>refreshRef.current()}/>}/>
+   <Route path="login" element={status==='authenticated'?<Navigate to="/admin" replace/>:<AdminLogin accessError={status==='forbidden'?'This account is not authorized for admin access.':null} onLogin={()=>{needsFreshLogin.current=false;refreshRef.current();}}/>}/>
+   <Route path="forgot-password" element={status==='authenticated'?<Navigate to="/admin" replace/>:<AdminPasswordReset/>}/>
+   <Route path="reset-password" element={<AdminPasswordReset callback/>}/>
    <Route path="*" element={status==='authenticated'?<AdminDashboard/>:<Navigate to="/admin/login" replace/>}/>
  </Routes></Suspense>}</>;
+}
+
+export default function AdminRoutes(){
+ // A recovery-token client can never expose normal admin navigation/dashboard.
+ if(recoveryMode)return <Suspense fallback={<Placeholder/>}><Routes>
+  <Route path="reset-password" element={<AdminPasswordReset callback/>}/>
+  <Route path="*" element={<Navigate to="/admin/reset-password" replace/>}/>
+ </Routes></Suspense>;
+ return <NormalAdminRoutes/>;
 }

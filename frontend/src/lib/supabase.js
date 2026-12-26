@@ -3,6 +3,7 @@ import { createReadOnlyPreviewAuth } from './readOnlyPreviewAuth.mjs';
 import { selectBackendClient } from './publicBackendConfig.mjs';
 import { ReadOnlyPreviewQueryBuilder } from './readOnlyPreviewQuery.mjs';
 import {withPublicFallbackMetadata} from '../components/organisms/projectRoleMetadata.mjs';
+import {isRecoveryLocation,recoveryAuthOptions,createRecoverySignal} from './passwordRecovery.mjs';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -324,7 +325,15 @@ class ReadOnlyPreviewClient {
 
 // Only public browser credentials can be supplied to a real provider. Invalid,
 // absent or intentionally disconnected configuration stays anonymous/read-only.
+export const recoveryMode=typeof window!=='undefined'&&isRecoveryLocation(window.location);
+let recoverySignalInstance=null;
 export const supabase = selectBackendClient({
   url: supabaseUrl, key: supabaseAnonKey,
   readOnly: import.meta.env.VITE_USE_LOCAL_MOCK === 'true',
-}, { createReal: createClient, createPreview: () => new ReadOnlyPreviewClient() });
+}, { createReal: (url,key)=>{
+  if(!recoveryMode)return createClient(url,key);
+  const client=createClient(url,key,{auth:recoveryAuthOptions()});
+  recoverySignalInstance=createRecoverySignal(client);
+  return client;
+}, createPreview: () => new ReadOnlyPreviewClient() });
+export const recoverySignal=recoverySignalInstance;

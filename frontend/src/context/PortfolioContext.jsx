@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import {withPublicFallbackMetadata} from '../components/organisms/projectRoleMetadata.mjs';
+import {isRecoveryLocation} from '../lib/passwordRecovery.mjs';
 
 const PortfolioContext = createContext();
 
@@ -133,6 +134,8 @@ export const PortfolioProvider = ({ children }) => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    // No public content fetch is needed on a password recovery callback.
+    if(isRecoveryLocation(window.location)){setLoading(false);return;}
     const fetchData = async () => {
       try {
         let entries = null;
