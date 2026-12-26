@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Layers,PanelTop,User,Info,Briefcase,History,Code2,GraduationCap,Award,Mail,Settings,Menu,X,LogOut,ChevronUp,ChevronDown } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import ProfileEditor from '../components/admin/ProfileEditor';
 import ProjectsEditor from '../components/admin/ProjectsEditor';
@@ -90,104 +91,72 @@ const AdminDashboard = () => {
   };
 
   const [activeTab, setActiveTab] = useState('Rearrange Sections');
-
-  if (loading) return <div style={{ color: '#fff', padding: '2rem' }}>Loading Dashboard...</div>;
+  const [menuOpen,setMenuOpen]=useState(false);
+  useEffect(()=>{
+    const closeOnEscape=event=>{if(event.key==='Escape')setMenuOpen(false);};
+    window.addEventListener('keydown',closeOnEscape);
+    return()=>window.removeEventListener('keydown',closeOnEscape);
+  },[]);
+  const management = [
+    ['Rearrange Sections',Layers], ['Hero Section',PanelTop], ['Profile Info',User],
+    ['About Me',Info], ['Projects',Briefcase], ['Experience',History], ['Skills',Code2],
+    ['Education',GraduationCap], ['Certificates',Award], ['Messages',Mail], ['Site Settings',Settings],
+  ];
+  if (loading) return <main id="main" className="admin-verifying" role="status" aria-live="polite">Loading Dashboard…</main>;
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-primary)', padding: '2rem', color: '#fff' }}>
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3rem' }}>
-        <h1 style={{ color: 'var(--accent-primary)' }}>Control Panel</h1>
-        <button 
-          onClick={async () => {
-            // signOut triggers onAuthStateChange in App.jsx which:
-            // 1. Sets isAuthenticated=false → redirects to /admin/login
-            // 2. Clears adminToken from localStorage automatically
-            await supabase.auth.signOut();
-          }}
-          style={{ padding: '10px 20px', borderRadius: '8px', background: 'rgba(255,255,255,0.1)', color: '#fff', cursor: 'pointer' }}
-        >
-          Logout
-        </button>
+    <main id="main" className="admin-dashboard">
+      <header className="admin-intro">
+        <div>
+          <span className="admin-kicker">Private workspace · Portfolio</span>
+          <h1>Control Panel</h1>
+          <p>Manage the content and visibility of your live portfolio.</p>
+        </div>
+        <button className="admin-tile" type="button" onClick={async () => {
+          // Auth state change still clears the session and redirects in AdminRoutes.
+          await supabase.auth.signOut();
+        }}><LogOut aria-hidden="true"/>Logout</button>
       </header>
-
-      <div style={{ display: 'grid', gridTemplateColumns: '300px 1fr', gap: '2rem' }}>
-        {/* Sidebar Nav */}
-        <div className="glass" style={{ padding: '1.5rem', borderRadius: '15px', height: 'fit-content' }}>
-          <h3 style={{ marginBottom: '1.5rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem' }}>Management</h3>
-          <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {['Rearrange Sections', 'Hero Section', 'Profile Info', 'About Me', 'Projects', 'Experience', 'Skills', 'Education', 'Certificates', 'Messages', 'Site Settings'].map(item => (
+      <div className="admin-layout">
+        <nav className="admin-panel admin-nav" aria-label="Management" data-open={menuOpen}>
+          <div className="admin-nav-header">
+            <div><span className="admin-kicker">Workspace</span><h2>Management</h2></div>
+            <button className="admin-menu-toggle" type="button" aria-controls="admin-management-list" aria-expanded={menuOpen} aria-label={menuOpen?'Close management menu':'Open management menu'} onClick={()=>setMenuOpen(!menuOpen)}>
+              {menuOpen?<X aria-hidden="true"/>:<Menu aria-hidden="true"/>}
+            </button>
+          </div>
+          <ul id="admin-management-list" className="admin-nav-list">
+            {management.map(([item,Icon])=>(
               <li key={item}>
-                <button 
-                  onClick={() => setActiveTab(item)}
-                  style={{ 
-                    display: 'block', 
-                    width: '100%',
-                    textAlign: 'left',
-                    padding: '10px', 
-                    borderRadius: '8px', 
-                    border: 'none',
-                    cursor: 'pointer',
-                    background: activeTab === item ? 'var(--accent-primary)' : 'transparent', 
-                    color: activeTab === item ? '#000' : '#fff' 
-                  }}
-                >
-                  {item}
+                <button className="admin-tile" type="button" aria-current={activeTab===item?'page':undefined} onClick={()=>{setActiveTab(item);setMenuOpen(false);}}>
+                  <Icon className="admin-nav-icon" aria-hidden="true"/>{item}
                 </button>
               </li>
             ))}
           </ul>
-        </div>
+        </nav>
 
-        {/* Main Content Area */}
-        <div className="glass" style={{ padding: '2rem', borderRadius: '15px' }}>
+        <section className="admin-panel admin-editor" aria-label={activeTab}>
           {activeTab === 'Rearrange Sections' && (
             <>
-              <h2 style={{ marginBottom: '1rem' }}>DOM Configuration</h2>
-              <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem' }}>
-                Reorder sections on the live website. Toggle visibility to hide/show sections.
-              </p>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
+              <div className="admin-editor-heading">
+                <span className="admin-kicker">Public layout</span>
+                <h2 style={{margin:'4px 0 8px'}}>DOM Configuration</h2>
+                <p>Reorder sections on the live website. Toggle visibility to hide or show sections.</p>
+              </div>
+              <div className="admin-list">
                 {sections.map((section, idx) => (
-                  <div 
-                    key={section.id}
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      padding: '15px 20px',
-                      background: 'rgba(255,255,255,0.05)',
-                      borderRadius: '10px',
-                      border: '1px solid rgba(255,255,255,0.1)',
-                      opacity: section.is_visible ? 1 : 0.5
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                        <button onClick={() => handleMoveUp(idx)} disabled={idx === 0} style={{ background: 'none', border: 'none', cursor: 'pointer', color: idx === 0 ? 'rgba(255,255,255,0.2)' : '#fff', fontSize: '1rem' }}>▲</button>
-                        <button onClick={() => handleMoveDown(idx)} disabled={idx === sections.length - 1} style={{ background: 'none', border: 'none', cursor: 'pointer', color: idx === sections.length - 1 ? 'rgba(255,255,255,0.2)' : '#fff', fontSize: '1rem' }}>▼</button>
+                  <div key={section.id} className="admin-list-row">
+                    <div className="admin-row-info">
+                      <div className="admin-order-buttons">
+                        <button type="button" aria-label={'Move '+section.name+' up'} onClick={()=>handleMoveUp(idx)} disabled={idx===0}><ChevronUp aria-hidden="true" size={17}/></button>
+                        <button type="button" aria-label={'Move '+section.name+' down'} onClick={()=>handleMoveDown(idx)} disabled={idx===sections.length-1}><ChevronDown aria-hidden="true" size={17}/></button>
                       </div>
-                      <div>
-                        <h4 style={{ fontSize: '1.1rem' }}>{section.name}</h4>
-                        <span style={{ fontSize: '0.8rem', color: 'var(--accent-primary)' }}>{section.section_type}</span>
-                      </div>
+                      <div><h3>{section.name}</h3><p>{section.section_type}</p></div>
                     </div>
-
-                    <div style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
-                      <button 
-                        onClick={() => handleToggleVisibility(section.id)}
-                        style={{
-                          padding: '8px 15px',
-                          borderRadius: '20px',
-                          cursor: 'pointer',
-                          background: section.is_visible ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)',
-                          color: section.is_visible ? '#10b981' : '#ef4444',
-                          border: `1px solid ${section.is_visible ? '#10b981' : '#ef4444'}`
-                        }}
-                      >
-                        {section.is_visible ? 'Visible' : 'Hidden'}
-                      </button>
-                    </div>
+                    <button type="button" className="admin-status-chip" aria-label={'Visibility of '+section.name} aria-pressed={!!section.is_visible} onClick={()=>handleToggleVisibility(section.id)}>
+                      {section.is_visible?'Visible':'Hidden'}
+                    </button>
                   </div>
                 ))}
               </div>
@@ -204,9 +173,9 @@ const AdminDashboard = () => {
           {activeTab === 'Certificates' && <CertificatesEditor />}
           {activeTab === 'Messages' && <MessagesEditor />}
           {activeTab === 'Site Settings' && <SocialLinksEditor />}
-        </div>
+        </section>
       </div>
-    </div>
+    </main>
   );
 };
 

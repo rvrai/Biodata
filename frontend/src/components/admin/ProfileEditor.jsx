@@ -1,25 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 
-const inputStyle = {
-  width: '100%',
-  padding: '12px 15px',
-  borderRadius: '10px',
-  background: 'rgba(255,255,255,0.05)',
-  border: '1px solid rgba(255,255,255,0.15)',
-  color: '#fff',
-  outline: 'none',
-  fontSize: '0.95rem',
-  transition: 'border-color 0.2s',
-};
-
-const labelStyle = {
-  display: 'block',
-  marginBottom: '6px',
-  color: 'var(--text-secondary)',
-  fontSize: '0.85rem',
-  fontWeight: 500,
-};
+import { inputStyle, labelStyle } from './styles';
 
 const ProfileEditor = () => {
   const [profile, setProfile] = useState(null);
@@ -76,7 +58,7 @@ const ProfileEditor = () => {
   const update = (field, value) => setProfile({ ...profile, [field]: value });
 
   if (loading) return <div style={{ color: 'var(--text-secondary)', padding: '2rem' }}>Loading profile...</div>;
-  if (!profile) return <div style={{ color: '#ef4444', padding: '2rem' }}>No profile entry found in database.</div>;
+  if (!profile) return <div style={{ color: 'var(--admin-danger-text)', padding: '2rem' }}>No profile entry found in database.</div>;
 
   return (
     <>
@@ -85,32 +67,32 @@ const ProfileEditor = () => {
         Edit your personal details displayed on the portfolio hero and about sections.
       </p>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+      <div className="admin-form-grid" data-columns="2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
         <div>
           <label style={labelStyle}>Full Name</label>
-          <input style={inputStyle} value={profile.name || ''} onChange={e => update('name', e.target.value)} />
+          <input aria-label={"Full Name"} style={inputStyle} value={profile.name || ''} onChange={e => update('name', e.target.value)} />
         </div>
         <div>
           <label style={labelStyle}>Title / Designation</label>
-          <input style={inputStyle} value={profile.title || ''} onChange={e => update('title', e.target.value)} />
+          <input aria-label={"Title / Designation"} style={inputStyle} value={profile.title || ''} onChange={e => update('title', e.target.value)} />
         </div>
         <div>
           <label style={labelStyle}>Email</label>
-          <input style={inputStyle} value={profile.email || ''} onChange={e => update('email', e.target.value)} />
+          <input aria-label={"Email"} style={inputStyle} value={profile.email || ''} onChange={e => update('email', e.target.value)} />
         </div>
         <div>
           <label style={labelStyle}>Phone</label>
-          <input style={inputStyle} value={profile.contact_info || ''} onChange={e => update('contact_info', e.target.value)} />
+          <input aria-label={"Phone"} style={inputStyle} value={profile.contact_info || ''} onChange={e => update('contact_info', e.target.value)} />
         </div>
         <div>
           <label style={labelStyle}>LinkedIn URL</label>
-          <input style={inputStyle} value={profile.linkedin || ''} onChange={e => update('linkedin', e.target.value)} />
+          <input aria-label={"LinkedIn URL"} style={inputStyle} value={profile.linkedin || ''} onChange={e => update('linkedin', e.target.value)} />
         </div>
       </div>
 
       <div style={{ marginTop: '20px' }}>
         <label style={labelStyle}>Bio / Summary</label>
-        <textarea
+        <textarea aria-label={"Bio / Summary"}
           style={{ ...inputStyle, minHeight: '120px', resize: 'vertical' }}
           value={profile.summary || ''}
           onChange={e => update('summary', e.target.value)}
@@ -125,7 +107,7 @@ const ProfileEditor = () => {
             padding: '12px 30px',
             borderRadius: '10px',
             background: 'var(--accent-primary)',
-            color: '#000',
+            color: 'var(--admin-action-ink)',
             fontWeight: 600,
             border: 'none',
             cursor: 'pointer',
@@ -135,7 +117,7 @@ const ProfileEditor = () => {
           {saving ? 'Saving...' : 'Save Changes'}
         </button>
         {msg && (
-          <span style={{ color: msg.startsWith('Error') ? '#ef4444' : '#10b981', fontSize: '0.9rem' }}>
+          <span style={{ color: msg.startsWith('Error') ? 'var(--admin-danger-text)' : 'var(--admin-success-text)', fontSize: '0.9rem' }}>
             {msg}
           </span>
         )}

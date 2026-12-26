@@ -1,0 +1,56 @@
+name: Portfolio admin theme QA
+on:
+  push:
+    branches: ['qa/portfolio-admin-theme-v1']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --legacy-peer-deps --ignore-scripts --no-audit --no-fund
+      - run: node --test tests/*.test.mjs
+      - run: npm run build
+      - run: npm install --no-save --legacy-peer-deps --ignore-scripts --no-audit --no-fund playwright@1.62.1
+      - run: npx playwright install chromium --with-deps
+      - name: Verify unchanged public portfolio behavior
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort >/tmp/portfolio-preview.log 2>&1 &
+          for retry in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/browserMascotQA.mjs
+      - name: Build isolated synthetic-provider QA bundle (never deployed)
+        env:
+          VITE_SUPABASE_URL: 'https://synthetic-admin.example.invalid'
+          VITE_SUPABASE_ANON_KEY: 'sb_publishable_portfolio_admin_test'
+          VITE_USE_LOCAL_MOCK: 'false'
+        run: npm run build
+      - name: Verify admin login, role denial, theme, responsive editors and visibility
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4174 --strictPort >/tmp/admin-preview.log 2>&1 &
+          for retry in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4174/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/browserAdminThemeQA.mjs
+      - name: Retain synthetic browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-admin-theme-screenshots
+          path: frontend/qa-admin-screenshots/
+          if-no-files-found: ignore
+          retention-days: 7

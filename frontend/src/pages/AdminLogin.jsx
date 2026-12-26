@@ -7,9 +7,12 @@ const AdminLogin = ({ onLogin, accessError }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [busy,setBusy]=useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if(busy)return;
+    setBusy(true);setError('');
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
         email: email,
@@ -21,87 +24,31 @@ const AdminLogin = ({ onLogin, accessError }) => {
       onLogin();
     } catch (err) {
       setError(err.message || 'Invalid credentials');
-    }
+    } finally {setBusy(false);}
   };
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      display: 'flex',
-      justifyContent: 'center',
-      alignItems: 'center',
-      background: 'var(--bg-primary)'
-    }}>
-      <form 
-        onSubmit={handleSubmit}
-        className="glass"
-        style={{
-          padding: '3rem',
-          borderRadius: '20px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '1.5rem',
-          width: '100%',
-          maxWidth: '400px'
-        }}
-      >
-        <h2 style={{ textAlign: 'center', color: 'var(--accent-primary)', marginBottom: '1rem' }}>Admin Access</h2>
-        
+    <main id="main" className="admin-auth">
+      <form onSubmit={handleSubmit} className="admin-panel admin-auth-card">
+        <div>
+          <span className="admin-kicker">Private workspace</span>
+          <h1>Admin Access</h1>
+          <p>Sign in with your registered administrator account.</p>
+        </div>
         {new URLSearchParams(location.search).get('password-reset')==='complete'&&<p role="status">Password updated. Sign in using your new password.</p>}
-        {(error || accessError) && <div role="alert" style={{ color: '#ef4444', textAlign: 'center' }}>{error || accessError}</div>}
-        
-        <input 
-          aria-label="Registered email"
-          autoComplete="email"
-          type="email" 
-          value={email} 
-          onChange={(e) => setEmail(e.target.value)} 
-          placeholder="Email address" 
-          required 
-          style={{
-            padding: '15px',
-            borderRadius: '10px',
-            background: 'rgba(255,255,255,0.05)',
-            border: '1px solid rgba(255,255,255,0.1)',
-            color: '#fff',
-            outline: 'none'
-          }} 
-        />
-        <input 
-          aria-label="Password"
-          autoComplete="current-password"
-          type="password" 
-          value={password} 
-          onChange={(e) => setPassword(e.target.value)} 
-          placeholder="Password" 
-          required 
-          style={{
-            padding: '15px',
-            borderRadius: '10px',
-            background: 'rgba(255,255,255,0.05)',
-            border: '1px solid rgba(255,255,255,0.1)',
-            color: '#fff',
-            outline: 'none'
-          }} 
-        />
-        <button 
-          type="submit" 
-          style={{
-            padding: '15px',
-            borderRadius: '10px',
-            background: 'var(--accent-primary)',
-            color: '#000',
-            fontWeight: 'bold',
-            border: 'none',
-            cursor: 'pointer',
-            marginTop: '1rem'
-          }}
-        >
-          Login
-        </button>
-        <Link to="/admin/forgot-password" style={{color:"var(--accent-primary)",textAlign:"center"}}>Forgot password?</Link>
+        {(error || accessError) && <div role="alert">{error || accessError}</div>}
+        <div>
+          <label htmlFor="admin-email">Registered email</label>
+          <input id="admin-email" aria-label="Registered email" autoComplete="email" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email address" disabled={busy} required />
+        </div>
+        <div>
+          <label htmlFor="admin-password">Password</label>
+          <input id="admin-password" aria-label="Password" autoComplete="current-password" type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password" disabled={busy} required />
+        </div>
+        <button type="submit" className="admin-primary" disabled={busy}>{busy?'Signing in…':'Login'}</button>
+        <Link to="/admin/forgot-password" className="admin-auth-link">Forgot password?</Link>
       </form>
-    </div>
+    </main>
   );
 };
 

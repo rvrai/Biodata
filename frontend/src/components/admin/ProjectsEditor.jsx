@@ -1,33 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 
-const inputStyle = {
-  width: '100%',
-  padding: '12px 15px',
-  borderRadius: '10px',
-  background: 'rgba(255,255,255,0.05)',
-  border: '1px solid rgba(255,255,255,0.15)',
-  color: '#fff',
-  outline: 'none',
-  fontSize: '0.95rem',
-};
-
-const labelStyle = {
-  display: 'block',
-  marginBottom: '6px',
-  color: 'var(--text-secondary)',
-  fontSize: '0.85rem',
-  fontWeight: 500,
-};
-
-const btnStyle = {
-  padding: '8px 18px',
-  borderRadius: '8px',
-  border: 'none',
-  cursor: 'pointer',
-  fontWeight: 500,
-  fontSize: '0.85rem',
-};
+import { inputStyle, labelStyle, btnStyle } from './styles';
+import { projectPublicationStatus, setProjectPublication } from './projectPublication.mjs';
 
 const ProjectsEditor = () => {
   const [items, setItems] = useState([]);
@@ -35,6 +10,7 @@ const ProjectsEditor = () => {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({});
   const [msg, setMsg] = useState('');
+  const [publicationBusy,setPublicationBusy]=useState(null);
 
   useEffect(() => { fetchItems(); }, []);
 
@@ -71,8 +47,8 @@ const ProjectsEditor = () => {
       project_url: item.project_url || '',
       project_tags: (item.project_tags || []).join(', '),
       project_icon: item.project_icon || '📱',
-      team_size: item.team_size || 1,
-      role: item.role || 'Developer'
+      team_size: item.team_size ?? '',
+      role: item.role || ''
     });
   };
 
@@ -87,8 +63,8 @@ const ProjectsEditor = () => {
         project_url: form.project_url || null,
         project_tags: tags,
         project_icon: form.project_icon,
-        team_size: parseInt(form.team_size) || 1,
-        role: form.role,
+        team_size: form.team_size === '' ? null : (parseInt(form.team_size) || null),
+        role: form.role || null,
         updated_at: new Date().toISOString(),
       };
 
@@ -106,6 +82,22 @@ const ProjectsEditor = () => {
     } catch (err) {
       setMsg('Error: ' + err.message);
     }
+  };
+
+  const handlePublication = async (item) => {
+    if(publicationBusy!==null||editing)return;
+    const next=item.approved!==true;
+    const warning=next
+      ?'Publish "'+item.project_name+'"? Its saved project details will become visible on the public portfolio. Confirm only after reviewing the content.'
+      :'Hide "'+item.project_name+'" from the public portfolio? The saved project remains in admin.';
+    if(!confirm(warning))return;
+    setPublicationBusy(item.id);setMsg('');
+    try{
+      await setProjectPublication(supabase,item,next);
+      setMsg(next?'Project published!':'Project hidden; record retained.');
+      await fetchItems();
+    }catch(err){setMsg('Error: '+err.message);}
+    finally{setPublicationBusy(null);}
   };
 
   const handleDelete = async (id) => {
@@ -162,26 +154,26 @@ const ProjectsEditor = () => {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
           <h2 style={{ marginBottom: '0.3rem' }}>Projects</h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{items.length} projects</p>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{items.length} projects · {items.filter(item=>item.approved===true).length} public</p>
         </div>
-        <button onClick={startNew} style={{ ...btnStyle, background: 'var(--accent-primary)', color: '#000' }}>
+        <button onClick={startNew} style={{ ...btnStyle, background: 'var(--accent-primary)', color: 'var(--admin-action-ink)' }}>
           + Add Project
         </button>
       </div>
 
-      {msg && <div style={{ color: msg.startsWith('Error') ? '#ef4444' : '#10b981', marginBottom: '1rem', fontSize: '0.9rem' }}>{msg}</div>}
+      {msg && <div role="status" aria-live="polite" style={{ color: msg.startsWith('Error') ? 'var(--admin-danger-text)' : 'var(--admin-success-text)', marginBottom: '1rem', fontSize: '0.9rem' }}>{msg}</div>}
 
       {editing && (
-        <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', padding: '20px', marginBottom: '20px' }}>
+        <div style={{ background: 'var(--admin-subtle)', border: '1px solid var(--glass-border)', borderRadius: '12px', padding: '20px', marginBottom: '20px' }}>
           <h3 style={{ marginBottom: '15px', color: 'var(--accent-primary)' }}>{editing === 'new' ? 'New Project' : 'Edit Project'}</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
+          <div className="admin-form-grid" data-columns="2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
             <div>
               <label style={labelStyle}>Project Name</label>
-              <input style={inputStyle} value={form.project_name} onChange={e => setForm({ ...form, project_name: e.target.value })} />
+              <input aria-label={"Project Name"} style={inputStyle} value={form.project_name} onChange={e => setForm({ ...form, project_name: e.target.value })} />
             </div>
             <div>
               <label style={labelStyle}>URL (Play Store / GitHub)</label>
-              <input style={inputStyle} value={form.project_url} onChange={e => setForm({ ...form, project_url: e.target.value })} placeholder="https://..." />
+              <input aria-label={"URL (Play Store / GitHub)"} style={inputStyle} value={form.project_url} onChange={e => setForm({ ...form, project_url: e.target.value })} placeholder="https://..." />
             </div>
             <div>
               <label style={labelStyle}>Icon (Emoji or Upload)</label>
@@ -190,11 +182,11 @@ const ProjectsEditor = () => {
                   width: '40px', 
                   height: '40px', 
                   borderRadius: '8px', 
-                  background: 'rgba(255,255,255,0.05)', 
+                  background: 'var(--admin-subtle)', 
                   display: 'flex', 
                   alignItems: 'center', 
                   justifyContent: 'center',
-                  border: '1px solid rgba(255,255,255,0.1)',
+                  border: '1px solid var(--glass-border)',
                   flexShrink: 0,
                   overflow: 'hidden'
                 }}>
@@ -205,7 +197,7 @@ const ProjectsEditor = () => {
                   )}
                 </div>
                 <input 
-                  style={{ ...inputStyle, flex: 1 }} 
+                  aria-label="Project icon (emoji or URL)" style={{ ...inputStyle, flex: 1 }} 
                   value={form.project_icon?.startsWith('data:') ? 'Custom Image Uploaded' : form.project_icon} 
                   onChange={e => {
                     if (!form.project_icon?.startsWith('data:')) {
@@ -276,34 +268,34 @@ const ProjectsEditor = () => {
                 <button 
                   type="button"
                   onClick={() => document.getElementById('icon-upload').click()}
-                  style={{ ...btnStyle, background: 'rgba(255,255,255,0.1)', color: '#fff', whiteSpace: 'nowrap' }}
+                  style={{ ...btnStyle, background: 'var(--admin-subtle)', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}
                 >
                   Upload
                 </button>
               </div>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+            <div className="admin-form-grid" data-columns="2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
               <div>
                 <label style={labelStyle}>Team Size</label>
-                <input type="number" style={inputStyle} value={form.team_size} onChange={e => setForm({ ...form, team_size: e.target.value })} />
+                <input aria-label={"Team Size"} type="number" style={inputStyle} value={form.team_size} onChange={e => setForm({ ...form, team_size: e.target.value })} />
               </div>
               <div>
                 <label style={labelStyle}>My Role</label>
-                <input style={inputStyle} value={form.role} onChange={e => setForm({ ...form, role: e.target.value })} placeholder="Lead Android" />
+                <input aria-label={"My Role"} style={inputStyle} value={form.role} onChange={e => setForm({ ...form, role: e.target.value })} placeholder="Lead Android" />
               </div>
             </div>
             <div style={{ gridColumn: 'span 2' }}>
               <label style={labelStyle}>Description</label>
-              <textarea style={{ ...inputStyle, minHeight: '80px', resize: 'vertical' }} value={form.project_description} onChange={e => setForm({ ...form, project_description: e.target.value })} />
+              <textarea aria-label={"Description"} style={{ ...inputStyle, minHeight: '80px', resize: 'vertical' }} value={form.project_description} onChange={e => setForm({ ...form, project_description: e.target.value })} />
             </div>
             <div style={{ gridColumn: 'span 2' }}>
               <label style={labelStyle}>Tech Stack (comma-separated)</label>
-              <input style={inputStyle} value={form.project_tags} onChange={e => setForm({ ...form, project_tags: e.target.value })} placeholder="Kotlin, Jetpack, Firebase" />
+              <input aria-label={"Tech Stack (comma-separated)"} style={inputStyle} value={form.project_tags} onChange={e => setForm({ ...form, project_tags: e.target.value })} placeholder="Kotlin, Jetpack, Firebase" />
             </div>
           </div>
           <div style={{ display: 'flex', gap: '10px', marginTop: '15px' }}>
-            <button onClick={handleSave} style={{ ...btnStyle, background: 'var(--accent-primary)', color: '#000' }}>Save</button>
-            <button onClick={() => setEditing(null)} style={{ ...btnStyle, background: 'rgba(255,255,255,0.1)', color: '#fff' }}>Cancel</button>
+            <button onClick={handleSave} style={{ ...btnStyle, background: 'var(--accent-primary)', color: 'var(--admin-action-ink)' }}>Save</button>
+            <button onClick={() => setEditing(null)} style={{ ...btnStyle, background: 'var(--admin-subtle)', color: 'var(--text-primary)' }}>Cancel</button>
           </div>
         </div>
       )}
@@ -312,13 +304,13 @@ const ProjectsEditor = () => {
         {items.map((item, idx) => (
           <div key={item.id} style={{
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-            padding: '15px 20px', background: 'rgba(255,255,255,0.04)', borderRadius: '10px',
-            border: '1px solid rgba(255,255,255,0.08)',
+            padding: '15px 20px', background: 'var(--admin-subtle)', borderRadius: '10px',
+            border: '1px solid var(--glass-border)',
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                <button onClick={() => handleMoveUp(idx)} disabled={idx === 0} style={{ background: 'none', border: 'none', cursor: 'pointer', color: idx === 0 ? 'rgba(255,255,255,0.2)' : '#fff', fontSize: '1rem' }}>▲</button>
-                <button onClick={() => handleMoveDown(idx)} disabled={idx === items.length - 1} style={{ background: 'none', border: 'none', cursor: 'pointer', color: idx === items.length - 1 ? 'rgba(255,255,255,0.2)' : '#fff', fontSize: '1rem' }}>▼</button>
+                <button aria-label={'Move item '+(idx+1)+' up'} onClick={() => handleMoveUp(idx)} disabled={idx === 0} style={{ background: 'none', border: 'none', cursor: 'pointer', color: idx === 0 ? 'var(--text-secondary)' : 'var(--text-primary)', fontSize: '1rem' }}>▲</button>
+                <button aria-label={'Move item '+(idx+1)+' down'} onClick={() => handleMoveDown(idx)} disabled={idx === items.length - 1} style={{ background: 'none', border: 'none', cursor: 'pointer', color: idx === items.length - 1 ? 'var(--text-secondary)' : 'var(--text-primary)', fontSize: '1rem' }}>▼</button>
               </div>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -341,22 +333,24 @@ const ProjectsEditor = () => {
                      )}
                    </div>
                    <h4 style={{ fontSize: '1rem', margin: 0 }}>{item.project_name}</h4>
+                   <span className="admin-publish-status" data-public={item.approved===true}>{projectPublicationStatus(item)}</span>
                 </div>
                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginTop: '4px' }}>
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Role: <span style={{color: 'var(--accent-primary)'}}>{item.role || 'N/A'}</span></span>
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>·</span>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Team: <span style={{color: '#fff'}}>{item.team_size || 1}</span></span>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Team: <span style={{color: 'var(--text-primary)'}}>{item.team_size ?? 'Not set'}</span></span>
                 </div>
                 <div style={{ display: 'flex', gap: '6px', marginTop: '6px', flexWrap: 'wrap' }}>
                   {(item.project_tags || []).map((tag, i) => (
-                    <span key={i} style={{ fontSize: '0.65rem', padding: '2px 8px', borderRadius: '20px', background: 'rgba(0,255,255,0.08)', color: 'var(--accent-primary)', border: '1px solid rgba(0,217,255,0.1)' }}>{tag}</span>
+                    <span key={i} style={{ fontSize: '0.65rem', padding: '2px 8px', borderRadius: '20px', background: 'var(--admin-field)', color: 'var(--accent-primary)', border: '1px solid var(--glass-border)' }}>{tag}</span>
                   ))}
                 </div>
               </div>
             </div>
             <div style={{ display: 'flex', gap: '8px' }}>
-              <button onClick={() => startEdit(item)} style={{ ...btnStyle, background: 'rgba(255,255,255,0.1)', color: '#fff' }}>Edit</button>
-              <button onClick={() => handleDelete(item.id)} style={{ ...btnStyle, background: 'rgba(239,68,68,0.15)', color: '#ef4444' }}>Delete</button>
+              <button type="button" className="admin-tile" aria-label={(item.approved===true?'Hide ':'Publish ')+item.project_name} onClick={()=>handlePublication(item)} disabled={publicationBusy!==null||!!editing}>{publicationBusy===item.id?'Saving…':item.approved===true?'Hide':'Publish'}</button>
+              <button onClick={() => startEdit(item)} style={{ ...btnStyle, background: 'var(--admin-subtle)', color: 'var(--text-primary)' }}>Edit</button>
+              <button onClick={() => handleDelete(item.id)} style={{ ...btnStyle, background: 'var(--admin-danger-fill)', color: 'var(--admin-danger-text)' }}>Delete</button>
             </div>
           </div>
         ))}

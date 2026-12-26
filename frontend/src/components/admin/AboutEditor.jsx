@@ -56,8 +56,8 @@ const AboutEditor = () => {
   };
 
   if (isLoading) return <div style={{ color: 'var(--text-secondary)', padding: '2rem' }}>Loading...</div>;
-  if (isError) return <div style={{ color: '#ef4444', padding: '2rem' }}>Failed to load: {error}</div>;
-  if (!config) return <div style={{ color: '#ef4444', padding: '2rem' }}>No about config found.</div>;
+  if (isError) return <div style={{ color: 'var(--admin-danger-text)', padding: '2rem' }}>Failed to load: {error}</div>;
+  if (!config) return <div style={{ color: 'var(--admin-danger-text)', padding: '2rem' }}>No about config found.</div>;
 
   return (
     <>
@@ -66,42 +66,42 @@ const AboutEditor = () => {
           <h2 style={{ marginBottom: '0.3rem' }}>About Me</h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Edit the About section content, stats, and pillars.</p>
         </div>
-        <button onClick={handleSave} disabled={saving} style={{ ...btnStyle, background: 'var(--accent-primary)', color: '#000', opacity: saving ? 0.6 : 1 }}>
+        <button onClick={handleSave} disabled={saving} style={{ ...btnStyle, background: 'var(--accent-primary)', color: 'var(--admin-action-ink)', opacity: saving ? 0.6 : 1 }}>
           {saving ? 'Saving...' : 'Save Changes'}
         </button>
       </div>
 
       <StatusMessage status={feedback.status} message={feedback.message} />
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
+      <div className="admin-form-grid" data-columns="2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
         <div>
           <label style={labelStyle}>Location</label>
-          <input style={inputStyle} value={config.location || ''} onChange={e => update('location', e.target.value)} />
+          <input aria-label={"Location"} style={inputStyle} value={config.location || ''} onChange={e => update('location', e.target.value)} />
         </div>
         <div>
           <label style={labelStyle}>Section Label</label>
-          <input style={inputStyle} value={config.tagline || ''} onChange={e => update('tagline', e.target.value)} />
+          <input aria-label={"Section Label"} style={inputStyle} value={config.tagline || ''} onChange={e => update('tagline', e.target.value)} />
         </div>
         <div>
           <label style={labelStyle}>Years Experience (e.g. "5+")</label>
-          <input style={inputStyle} value={config.years_exp || ''} onChange={e => update('years_exp', e.target.value)} />
+          <input aria-label={"Years Experience (e.g. \"5+\")"} style={inputStyle} value={config.years_exp || ''} onChange={e => update('years_exp', e.target.value)} />
         </div>
         <div>
           <label style={labelStyle}>Core Expertise</label>
-          <input style={inputStyle} value={config.focus_area || ''} onChange={e => update('focus_area', e.target.value)} />
+          <input aria-label={"Core Expertise"} style={inputStyle} value={config.focus_area || ''} onChange={e => update('focus_area', e.target.value)} />
         </div>
       </div>
 
       <h3 style={{ margin: '20px 0 10px', color: 'var(--accent-primary)' }}>Pillars</h3>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         {config.pillars.map((p, idx) => (
-          <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: '10px', alignItems: 'center', background: 'rgba(255,255,255,0.03)', padding: '12px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.08)' }}>
-            <input style={inputStyle} value={p.title} placeholder="Title" onChange={e => updatePillar(idx, 'title', e.target.value)} />
-            <input style={inputStyle} value={p.desc} placeholder="Description" onChange={e => updatePillar(idx, 'desc', e.target.value)} />
-            <button onClick={() => removePillar(idx)} style={{ ...btnStyle, background: 'rgba(239,68,68,0.15)', color: '#ef4444' }}>✕</button>
+          <div key={idx} className="admin-form-grid" data-columns="action" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: '10px', alignItems: 'center', background: 'var(--admin-subtle)', padding: '12px', borderRadius: '10px', border: '1px solid var(--glass-border)' }}>
+            <input style={inputStyle} aria-label={"Pillar "+(idx+1)+" title"} value={p.title} placeholder="Title" onChange={e => updatePillar(idx, 'title', e.target.value)} />
+            <input style={inputStyle} aria-label={"Pillar "+(idx+1)+" description"} value={p.desc} placeholder="Description" onChange={e => updatePillar(idx, 'desc', e.target.value)} />
+            <button aria-label={"Remove pillar "+(idx+1)} onClick={() => removePillar(idx)} style={{ ...btnStyle, background: 'var(--admin-danger-fill)', color: 'var(--admin-danger-text)' }}>✕</button>
           </div>
         ))}
-        <button onClick={addPillar} style={{ ...btnStyle, background: 'rgba(255,255,255,0.1)', color: '#fff', alignSelf: 'flex-start' }}>+ Add Pillar</button>
+        <button onClick={addPillar} style={{ ...btnStyle, background: 'var(--admin-subtle)', color: 'var(--text-primary)', alignSelf: 'flex-start' }}>+ Add Pillar</button>
       </div>
     </>
   );

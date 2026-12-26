@@ -11,9 +11,9 @@ const MessagesEditor = () => {
       <div style={{
         textAlign: 'center',
         padding: '4rem 2rem',
-        background: 'rgba(255,255,255,0.02)',
+        background: 'var(--admin-subtle)',
         borderRadius: '15px',
-        border: '1px dashed rgba(255,255,255,0.1)',
+        border: '1px dashed var(--glass-border)',
       }}>
         <div style={{ fontSize: '3rem', marginBottom: '1rem', opacity: 0.3 }}>📬</div>
         <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>No messages yet</p>
