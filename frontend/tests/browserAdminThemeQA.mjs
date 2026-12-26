@@ -16,7 +16,7 @@ const project={id:'22222222-2222-4222-8222-222222222222',section:'project',proje
 const viewports=[{width:1366,height:900},{width:390,height:844},{width:320,height:720}];
 const browser=await chromium.launch({headless:true});
 async function setup(viewport,role='admin'){
- const context=await browser.newContext({viewport,serviceWorkers:'block',reducedMotion:'reduce'});
+ const context=await browser.newContext({viewport,serviceWorkers:'block',reducedMotion:viewport.width>760?'no-preference':'reduce'});
  let row={...project},writes=[];
  await context.route('**/*',route=>{
   const req=route.request(),url=new URL(req.url()),path=url.pathname,method=req.method();
@@ -51,9 +51,14 @@ async function noOverflow(page){
  const cards=await page.locator('.admin-panel').evaluateAll(nodes=>nodes.map(n=>({width:n.getBoundingClientRect().width,scroll:n.scrollWidth,client:n.clientWidth})));
  assert.ok(cards.every(c=>c.width>0&&c.scroll<=c.client+3),'panels do not hide overflowing controls');
 }
+async function dismissConsent(page){
+ const notice=page.getByRole('dialog',{name:'Cookie consent'});
+ if(await notice.count()){await notice.getByRole('button',{name:'Decline',exact:true}).click();await notice.waitFor({state:'hidden'});}
+}
 async function signIn(page){
  await page.goto(base+'/admin',{waitUntil:'domcontentloaded'});
  await page.getByRole('heading',{name:'Admin Access',exact:true}).waitFor();
+ await dismissConsent(page);
  await page.getByRole('textbox',{name:'Registered email'}).fill('admin@example.invalid');
  await page.getByLabel('Password',{exact:true}).fill('SyntheticQA-only-not-real');
  await page.getByRole('button',{name:'Login',exact:true}).click();
@@ -64,6 +69,9 @@ try{
   const t=await setup(viewport);const {page,context,writes,errors}=t;
   await page.goto(base+'/admin',{waitUntil:'domcontentloaded'});
   await page.getByRole('heading',{name:'Admin Access'}).waitFor();
+  await dismissConsent(page);
+  const speeds=await page.locator('.admin-shell').evaluate(el=>getComputedStyle(el).transitionDuration.split(',').map(s=>parseFloat(s)));
+  assert.equal(speeds.some(n=>n>0),viewport.width>760,'theme respects motion preference');
   assert.equal(await page.locator('.admin-shell').evaluate(el=>getComputedStyle(el).getPropertyValue('--bg-primary').trim()),'#22262e');
   await noOverflow(page);
   await page.screenshot({path:'qa-admin-screenshots/login-dark-'+viewport.width+'.png',animations:'disabled',fullPage:true});
