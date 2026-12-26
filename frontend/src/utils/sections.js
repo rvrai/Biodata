@@ -8,7 +8,7 @@ export const SECTION_META = {
   hero: {
     title: `${SITE_NAME} | Senior Android Developer`,
     description:
-      'Raj Vaibhav Rai — Senior Android Developer with 5+ years of experience building scalable, high-performance mobile apps using Kotlin, Java, and Jetpack Compose.',
+      'Raj Vaibhav Rai — Senior Android Developer with 7+ years of experience building scalable, high-performance mobile apps using Kotlin, Java, and Jetpack Compose.',
   },
   about: {
     title: `About — ${SITE_NAME}`,

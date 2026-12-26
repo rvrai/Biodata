@@ -4,7 +4,7 @@ import { fromSupabase } from '../utils/result';
 const DEFAULT_ABOUT = {
   location: 'Noida, INDIA',
   tagline: 'Who I Am',
-  years_exp: '5+',
+  years_exp: '7+',
   apps_shipped: '8+',
   downloads: '1M+',
   pillars: [

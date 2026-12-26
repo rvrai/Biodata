@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import {withPublicFallbackMetadata} from '../components/organisms/projectRoleMetadata.mjs';
 
 const PortfolioContext = createContext();
 
@@ -8,13 +9,13 @@ const LOCAL_DATA = {
   profile: {
     name: "Raj Vaibhav Rai",
     title: "Senior Android Developer",
-    bio: "Senior Android Developer with 5+ years of experience building scalable, high-performance mobile applications using Kotlin and Java. Expertise in MVVM, Clean Architecture, Coroutines, Flow, Jetpack, Room, Hilt, Firebase, REST APIs, and modern Android development practices.",
+    bio: "Senior software developer with 7+ years of Android experience in Kotlin and Java. Built and shipped mobile applications for field sales, commerce and parental controls. Led cross-platform feature integrations and mentored junior Android developers.",
     location: "Noida, INDIA",
     phone: "+91-8423914735",
     email: "rvrai1998@gmail.com",
     github: "github.com/rvrai",
     linkedin: "linkedin.com/in/rvrai",
-    portfolio: "rajvaibhavrai.site"
+    portfolio: "rajvaibhavrai.in"
   },
   site_config: { enable_particles: true },
   sections: [
@@ -35,7 +36,7 @@ const LOCAL_DATA = {
     { id: 5, name: "MVVM", category: "Architecture" },
     { id: 6, name: "Solid Principles", category: "Architecture" },
     { id: 7, name: "Clean Architecture", category: "Architecture" },
-    { id: 8, name: "Coroutine", category: "Concurrency" },
+    { id: 8, name: "Coroutines", category: "Concurrency" },
     { id: 9, name: "Flow", category: "Concurrency" },
     { id: 10, name: "Dagger / Hilt", category: "DI" },
     { id: 11, name: "Rest API Integration", category: "Networking" },
@@ -45,55 +46,51 @@ const LOCAL_DATA = {
     { id: 15, name: "Firebase", category: "Cloud" },
     { id: 16, name: "GIT / Github", category: "Tools" },
     { id: 17, name: "JIRA / Figma", category: "Tools" },
-    { id: 18, name: "Agile / Scrum", category: "Workflow" }
+    { id: 18, name: "Agile / Scrum", category: "Workflow" },
+    { id: 19, name: "Android SDK", category: "Android" },
+    { id: 20, name: "Android Jetpack", category: "Android" },
+    { id: 21, name: "Crashlytics", category: "Cloud" }
   ],
   experience: [
     {
-      id: 1, role: "Software Developer", company: "Rupyz Fintech Private Limited", period: "May 2024 - Present", is_current: true,
+      id: 1, role: "Senior Software Developer", company: "Rupyz Fintech Private Limited", period: "May 2024 - Present", is_current: true,
       highlights: [
-        "Developed and maintained scalable Android applications using Kotlin and Java.",
-        "Implemented MVVM architecture with Room, Hilt, Coroutines, and Flow.",
-        "Improved performance, stability, and feature scalability across product modules.",
-        "Collaborated with product, design, and QA teams in agile delivery cycles."
+        "Built and shipped six Android field-sales modules: Beat, Expense (TA/DA/Other), Location Hierarchy, Customer Module, Dynamic Forms and Cart Module.",
+        "Use AI-assisted development to shorten implementation-to-release for Android features."
       ]
     },
     {
-      id: 2, role: "Android Developer", company: "Techahead Software Private Limited", period: "Apr 2023 - May 2024", is_current: false,
+      id: 2, role: "Android Developer", company: "TechAhead Software Private Limited", period: "Apr 2023 - May 2024", is_current: false,
       highlights: [
-        "Built advanced Android features improving user engagement and app performance.",
-        "Worked on modern Android components including DataStore and Flow.",
-        "Contributed to scalable architecture and optimized code quality.",
-        "Coordinated with cross-functional teams for production releases."
+        "Designed and shipped five Kido Protect modules: Accessibility Service, Child Protection, Screen Monitoring, App Monitoring and Time-Slab Scheduling.",
+        "Built and shipped the Dolled Up social shopping app and HappyMOB business directory from scratch."
       ]
     },
     {
       id: 3, role: "Android Developer", company: "CEDCOSS Technologies Private Limited", period: "Aug 2020 - Apr 2023", is_current: false,
       highlights: [
-        "Led Android development using MVVM, Room, Firebase, Dagger/Hilt, and Jetpack.",
-        "Integrated payment SDKs, search capabilities, and third-party services.",
-        "Improved application stability through debugging and optimization.",
-        "Mentored junior developers and contributed to architectural decisions."
+        "Integrated payment SDKs and search services.",
+        "Debugged crashes, improved application performance and mentored junior Android developers.",
+        "Led cross-platform third-party feature integrations for the MageNative Shopify mobile app builder."
       ]
     },
     {
-      id: 4, role: "Android Developer", company: "Coding Brains", period: "Sep 2019 - Aug 2020", is_current: false,
+      id: 4, role: "Android Developer", company: "Coding Brains Software Solutions Private Limited", period: "Sep 2019 - Aug 2020", is_current: false,
       highlights: [
-        "Experienced in bug fixing, optimization, and new feature development.",
-        "Capable of end-to-end app creation, including UI/UX design.",
-        "Adept at client communication for delivering desired app functionality."
+        "Designed Android interfaces, developed features and resolved defects while working directly with clients."
       ]
     }
   ],
   projects: [
     {
-      id: 'offline-rupyz', name: "Rupyz", project_icon:"/project-icons/rupyz.webp", project_url:"https://play.google.com/store/apps/details?id=com.app.rupyz", role:"Lead Developer", description:"Mobile ordering and field-sales application.", tech_stack:["Android","Kotlin"], is_featured:true
+      id: 'offline-rupyz', name: "Rupyz", project_icon:"/project-icons/rupyz.webp", project_url:"https://play.google.com/store/apps/details?id=com.app.rupyz", role:"Lead Developer", description:"Android field-sales and mobile ordering application. Built and shipped Beat, Expense (TA/DA/Other), Location Hierarchy, Customer Module, Dynamic Forms and Cart Module.", tech_stack:["Kotlin","Java","Android","Jetpack","MVVM"], is_featured:true
     },
     {
       id: 1, name: "HappyMob", project_icon:"/project-icons/happymob.webp", project_url:"https://play.google.com/store/apps/details?id=com.app.happy_mob", description: "Business directory for discovering and registering local businesses.",
       tech_stack: ["Android", "Kotlin"], is_featured: true
     },
     {
-      id: 2, name: "Kido Protect Parental Control", project_icon:"/project-icons/kido-protect.webp", project_url:"https://play.google.com/store/apps/details?id=com.kidoprotect.app", description: "Parental control app for managing screen time and app usage.",
+      id: 2, name: "Kido Protect Parental Control", project_icon:"/project-icons/kido-protect.webp", project_url:"https://play.google.com/store/apps/details?id=com.kidoprotect.app", description: "Parental control app. Designed and shipped Accessibility Service, Child Protection, Screen Monitoring, App Monitoring and Time-Slab Scheduling modules.",
       tech_stack: ["Kotlin", "Jetpack", "Firebase"], is_featured: true, playstore_url: "#"
     },
     {
@@ -116,9 +113,10 @@ const LOCAL_DATA = {
       id: 7, name: "Government software", description: "Not publicly available.",
       tech_stack: [], is_featured: false
     }
-  ],
+  ].map(withPublicFallbackMetadata),
   education: [
-    { id: 1, degree: "B.Tech/B.E.", field: "Computers", institution: "ITM School of Management Lucknow", grade: "7.4/10", year: 2022 },
+    { id: 1, degree: "Bachelor of Technology", specialization: "Computer Science and Engineering", institution: "ITM School of Management Lucknow", grade: "7.4/10", year: 2022 },
+    { id: "offline-diploma", degree: "Diploma", specialization: "Computer Science", institution: "Government Polytechnic Jaunpur", year: 2018 },
     { id: 2, degree: "12th", board: "CBSE", institution: "CBSE Board", grade: "60-64.9%", year: 2015 },
     { id: 3, degree: "10th", board: "CBSE", institution: "CBSE Board", grade: "65-69.9%", year: 2013 }
   ],

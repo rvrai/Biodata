@@ -55,7 +55,7 @@ const About = () => {
             <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>🇮🇳</div>
             <h3 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{location}</h3>
             <p style={{ fontFamily: 'JetBrains Mono', color: 'var(--accent-saffron)', fontSize: '0.9rem' }}>
-              25.59°N 85.14°E · GMT+5:30
+              IST · UTC+05:30
             </p>
           </div>
 
@@ -107,7 +107,7 @@ const About = () => {
           }}
         >
           <p style={{ fontSize: '1.15rem', color: 'var(--text-secondary)', lineHeight: '1.8' }}>
-            {profile?.bio || "I'm a Senior Android Developer with over 5 years of experience building scalable, high-performance mobile applications. I care deeply about clean architecture, modern Android components, and delivering user-centric products."}
+            {profile?.bio || "I'm a Senior Android Developer with over 7 years of experience building scalable, high-performance mobile applications. I care deeply about clean architecture, modern Android components, and delivering user-centric products."}
           </p>
         </div>
       </div>

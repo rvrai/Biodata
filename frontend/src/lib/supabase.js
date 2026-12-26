@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { createReadOnlyPreviewAuth } from './readOnlyPreviewAuth.mjs';
 import { selectBackendClient } from './publicBackendConfig.mjs';
 import { ReadOnlyPreviewQueryBuilder } from './readOnlyPreviewQuery.mjs';
+import {withPublicFallbackMetadata} from '../components/organisms/projectRoleMetadata.mjs';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -27,7 +28,7 @@ const SEED_SKILLS = [
   { id: 5, name: 'MVVM', category: 'Architecture', order: 5, is_visible: true, created_at: "2026-05-02T10:23:08.376732+00:00" },
   { id: 6, name: 'Solid Principles', category: 'Architecture', order: 6, is_visible: true, created_at: "2026-05-02T10:23:08.376732+00:00" },
   { id: 7, name: 'Clean Architecture', category: 'Architecture', order: 7, is_visible: true, created_at: "2026-05-02T10:23:08.376732+00:00" },
-  { id: 8, name: 'Coroutine', category: 'Concurrency', order: 8, is_visible: true, created_at: "2026-05-02T10:23:08.376732+00:00" },
+  { id: 8, name: 'Coroutines', category: 'Concurrency', order: 8, is_visible: true, created_at: "2026-05-02T10:23:08.376732+00:00" },
   { id: 9, name: 'Flow', category: 'Concurrency', order: 9, is_visible: true, created_at: "2026-05-02T10:23:08.376732+00:00" },
   { id: 10, name: 'Dagger / Hilt', category: 'DI', order: 10, is_visible: true, created_at: "2026-05-02T10:23:08.376732+00:00" },
   { id: 11, name: 'Rest API Integration', category: 'Networking', order: 11, is_visible: true, created_at: "2026-05-02T10:23:08.376732+00:00" },
@@ -37,7 +38,10 @@ const SEED_SKILLS = [
   { id: 15, name: 'Firebase', category: 'Cloud', order: 15, is_visible: true, created_at: "2026-05-02T10:23:08.376732+00:00" },
   { id: 16, name: 'GIT / Github', category: 'Tools', order: 16, is_visible: true, created_at: "2026-05-02T10:23:08.376732+00:00" },
   { id: 17, name: 'JIRA / Figma', category: 'Tools', order: 17, is_visible: true, created_at: "2026-05-02T10:23:08.376732+00:00" },
-  { id: 18, name: 'Agile / Scrum', category: 'Workflow', order: 18, is_visible: true, created_at: "2026-05-02T10:23:08.376732+00:00" }
+  { id: 18, name: 'Agile / Scrum', category: 'Workflow', order: 18, is_visible: true, created_at: "2026-05-02T10:23:08.376732+00:00" },
+  { id: 19, name: 'Android SDK', category: 'Android', order: 19, is_visible: true },
+  { id: 20, name: 'Android Jetpack', category: 'Android', order: 20, is_visible: true },
+  { id: 21, name: 'Crashlytics', category: 'Cloud', order: 21, is_visible: true }
 ];
 
 const SEED_SOCIAL_LINKS = [
@@ -87,8 +91,8 @@ const SEED_CONTENT_ENTRIES = [
     contact_info: '+91-8423914735',
     email: 'rvrai1998@gmail.com',
     linkedin: 'linkedin.com/in/rvrai',
-    summary: 'Senior Android Developer with 5+ years of experience building scalable, high-performance mobile applications using Kotlin and Java. Expertise in MVVM, Clean Architecture, Coroutines, Flow, Jetpack, Room, Hilt, Firebase, REST APIs, and modern Android development practices.',
-    skills: ['Java','Kotlin','Jetpack Compose','Material Design','MVVM','Solid Principles','Clean Architecture','Coroutine','Flow','Dagger / Hilt','Rest API Integration','Retrofit','Room','DataStore','Firebase','GIT / Github','JIRA / Figma','Agile / Scrum'],
+    summary: "Senior software developer with 7+ years of Android experience in Kotlin and Java. Built and shipped mobile applications for field sales, commerce and parental controls. Led cross-platform feature integrations and mentored junior Android developers.",
+    skills: ['Java','Kotlin','Jetpack Compose','Material Design','MVVM','Solid Principles','Clean Architecture','Coroutines','Flow','Dagger / Hilt','Rest API Integration','Retrofit','Room','DataStore','Firebase','GIT / Github','JIRA / Figma','Agile / Scrum','Android SDK','Android Jetpack','Crashlytics'],
     approved: true,
     order: 0,
     created_at: "2026-05-02T09:58:39.754812+00:00"
@@ -97,10 +101,10 @@ const SEED_CONTENT_ENTRIES = [
     id: 'offline-entry-2',
     section: 'experience',
     locale: 'en',
-    company: 'Rupyz Fintech Private Limited',
-    position: 'Software Developer',
+    company: "Rupyz Fintech Private Limited",
+    position: "Senior Software Developer",
     duration: 'May 2024 - Present',
-    responsibilities: 'Developed and maintained scalable Android applications using Kotlin and Java.\nImplemented MVVM architecture with Room, Hilt, Coroutines, and Flow.\nImproved performance, stability, and feature scalability across product modules.\nCollaborated with product, design, and QA teams in agile delivery cycles.',
+    responsibilities: "Built and shipped six Android field-sales modules: Beat, Expense (TA/DA/Other), Location Hierarchy, Customer Module, Dynamic Forms and Cart Module.\nUse AI-assisted development to shorten implementation-to-release for Android features.",
     approved: true,
     order: 0,
     created_at: "2026-05-02T09:58:39.754812+00:00"
@@ -109,10 +113,10 @@ const SEED_CONTENT_ENTRIES = [
     id: 'offline-entry-3',
     section: 'experience',
     locale: 'en',
-    company: 'Techahead Software Private Limited',
-    position: 'Android Developer',
+    company: "TechAhead Software Private Limited",
+    position: "Android Developer",
     duration: 'Apr 2023 - May 2024',
-    responsibilities: 'Built advanced Android features improving user engagement and app performance.\nWorked on modern Android components including DataStore and Flow.\nContributed to scalable architecture and optimized code quality.\nCoordinated with cross-functional teams for production releases.',
+    responsibilities: "Designed and shipped five Kido Protect modules: Accessibility Service, Child Protection, Screen Monitoring, App Monitoring and Time-Slab Scheduling.\nBuilt and shipped the Dolled Up social shopping app and HappyMOB business directory from scratch.",
     approved: true,
     order: 1,
     created_at: "2026-05-02T09:58:39.754812+00:00"
@@ -121,10 +125,10 @@ const SEED_CONTENT_ENTRIES = [
     id: 'offline-entry-4',
     section: 'experience',
     locale: 'en',
-    company: 'CEDCOSS Technologies Private Limited',
-    position: 'Android Developer',
+    company: "CEDCOSS Technologies Private Limited",
+    position: "Android Developer",
     duration: 'Aug 2020 - Apr 2023',
-    responsibilities: 'Led Android development using MVVM, Room, Firebase, Dagger/Hilt, and Jetpack.\nIntegrated payment SDKs, search capabilities, and third-party services.\nImproved application stability through debugging and optimization.\nMentored junior developers and contributed to architectural decisions.',
+    responsibilities: "Integrated payment SDKs and search services.\nDebugged crashes, improved application performance and mentored junior Android developers.\nLed cross-platform third-party feature integrations for the MageNative Shopify mobile app builder.",
     approved: true,
     order: 2,
     created_at: "2026-05-02T09:58:39.754812+00:00"
@@ -133,10 +137,10 @@ const SEED_CONTENT_ENTRIES = [
     id: 'offline-entry-5',
     section: 'experience',
     locale: 'en',
-    company: 'Coding Brains',
-    position: 'Android Developer',
+    company: "Coding Brains Software Solutions Private Limited",
+    position: "Android Developer",
     duration: 'Sep 2019 - Aug 2020',
-    responsibilities: 'Experienced in bug fixing, optimization, and new feature development.\nCapable of end-to-end app creation, including UI/UX design.\nAdept at client communication for delivering desired app functionality.',
+    responsibilities: "Designed Android interfaces, developed features and resolved defects while working directly with clients.",
     approved: true,
     order: 3,
     created_at: "2026-05-02T09:58:39.754812+00:00"
@@ -145,13 +149,25 @@ const SEED_CONTENT_ENTRIES = [
     id: 'offline-entry-6',
     section: 'education',
     locale: 'en',
-    degree: 'B.Tech/B.E.',
+    degree: 'Bachelor of Technology',
+    specialization: 'Computer Science and Engineering',
     institution: 'ITM School of Management Lucknow',
     year: 2022,
     grade: '7.4/10',
     approved: true,
     order: 0,
     created_at: "2026-05-02T09:58:39.754812+00:00"
+  },
+  {
+    id: 'offline-diploma',
+    section: 'education',
+    locale: 'en',
+    degree: 'Diploma',
+    specialization: 'Computer Science',
+    institution: 'Government Polytechnic Jaunpur',
+    year: 2018,
+    approved: true,
+    order: 0.5,
   },
   {
     id: 'offline-entry-7',
@@ -180,9 +196,9 @@ const SEED_CONTENT_ENTRIES = [
   {
     // Static public fallback only; this identifier is intentionally not a remote row ID.
     id: 'offline-rupyz', section: 'project', locale: 'en', project_name: 'Rupyz',
-    project_description: 'Mobile ordering and field-sales application.',
+    project_description: 'Android field-sales and mobile ordering application. Built and shipped Beat, Expense (TA/DA/Other), Location Hierarchy, Customer Module, Dynamic Forms and Cart Module.',
     project_url: 'https://play.google.com/store/apps/details?id=com.app.rupyz',
-    project_icon: '/project-icons/rupyz.webp', project_tags: ['Android','Kotlin'], role: 'Lead Developer',
+    project_icon: '/project-icons/rupyz.webp', project_tags: ['Kotlin','Java','Android','Jetpack','MVVM'], role: 'Lead Developer',
     approved: true, order: -1,
   },
   {
@@ -203,7 +219,7 @@ const SEED_CONTENT_ENTRIES = [
     section: 'project',
     locale: 'en',
     project_name: 'Kido Protect Parental Control',
-    project_description: "Parental control app for managing screen time and app usage.",
+    project_description: "Parental control app. Designed and shipped Accessibility Service, Child Protection, Screen Monitoring, App Monitoring and Time-Slab Scheduling modules.",
     project_url: "https://play.google.com/store/apps/details?id=com.kidoprotect.app",
     project_icon: "/project-icons/kido-protect.webp",
     project_tags: ['Kotlin','Jetpack','Firebase'],
@@ -272,14 +288,14 @@ const SEED_CONTENT_ENTRIES = [
     order: 6,
     created_at: "2026-05-02T09:58:39.754812+00:00"
   }
-];
+].map(entry=>entry.section==='project'?withPublicFallbackMetadata(entry):entry);
 
 const SEED_ABOUT_CONFIG = [{
   id: 1,
   location: 'Noida, INDIA',
   tagline: 'Who I Am',
   bio: '',
-  years_exp: '5+',
+  years_exp: '7+',
   apps_shipped: '8+',
   downloads: '1M+',
   pillars: [

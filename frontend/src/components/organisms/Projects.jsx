@@ -1,5 +1,6 @@
 import React, {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {normalizeProjects,canEnhanceShowcase,shouldLoadShowcase} from './projectShowcase.mjs';
+import {officialProjectDemo} from './officialProjectDemo.mjs';
 
 const ProjectDirectory = ({projects}) => (
   <div className="project-hardware">
@@ -7,12 +8,13 @@ const ProjectDirectory = ({projects}) => (
       <div className="project-camera" aria-hidden="true"><span /></div>
       <div className="project-statusbar" aria-hidden="true"><span>Portfolio</span><span>Projects</span></div>
       <div className="project-screen-content project-directory">
-        {projects.map(project => <details key={project.id}>
+        {projects.map(project => {const demo=officialProjectDemo(project);return <details key={project.id}>
           <summary>{project.project_name}</summary>
           <p>{project.project_description}</p>
           {project.project_tags.length>0 && <p>{project.project_tags.join(' · ')}</p>}
           {/^https?:\/\//i.test(project.project_url || '') && <a href={project.project_url} target="_blank" rel="noreferrer">Open {project.project_name}</a>}
-        </details>)}
+          {demo && <p><a href={demo.href} target="_blank" rel="noopener noreferrer">{demo.label} ↗</a></p>}
+        </details>;})}
       </div>
       <div className="project-home-indicator" aria-hidden="true" />
     </div>

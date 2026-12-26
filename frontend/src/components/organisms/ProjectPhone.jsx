@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { House, BriefcaseBusiness, Link2, UserRound, Search, Signal, Wifi, BatteryFull, Smartphone } from 'lucide-react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import {normalizeProjects} from './projectShowcase.mjs';
+import {projectFacts} from './projectRoleMetadata.mjs';
+import {officialProjectDemo} from './officialProjectDemo.mjs';
 
 const ProjectPhone = () => {
   const { data } = usePortfolio();
@@ -11,6 +13,8 @@ const ProjectPhone = () => {
   const socialLinks = data?.social_links;
 
   const [selectedProject, setSelectedProject] = useState(null);
+  const facts=projectFacts(selectedProject);
+  const demo=officialProjectDemo(selectedProject);
   const [activeTab, setActiveTab] = useState('home');
   const [query, setQuery] = useState('');
   const filteredProjects = projects.filter(p => `${p.project_name} ${p.project_tags.join(' ')}`.toLowerCase().includes(query.trim().toLowerCase()));
@@ -123,17 +127,15 @@ const ProjectPhone = () => {
                   padding: '20px',
                   marginBottom: '20px'
                 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px', background: 'var(--device-inset)', padding: '12px', borderRadius: '15px' }}>
-                    <div style={{ textAlign: 'center', flex: 1 }}>
-                       <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>My Role</div>
-                       <div style={{ color: 'var(--accent-primary)', fontWeight: 'bold', fontSize: '0.9rem' }}>{selectedProject.role || 'Not specified'}</div>
-                    </div>
-                    <div style={{ width: '1px', background: 'var(--device-high)' }} />
-                    <div style={{ textAlign: 'center', flex: 1 }}>
-                       <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>Team Size</div>
-                       <div style={{ color: 'var(--text-primary)', fontWeight: 'bold', fontSize: '0.9rem' }}>{selectedProject.team_size ? `${selectedProject.team_size} person(s)` : 'Not specified'}</div>
-                    </div>
-                  </div>
+                  {facts.length>0 && <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px', background: 'var(--device-inset)', padding: '12px', borderRadius: '15px' }}>
+                    {facts.map((fact,index)=><React.Fragment key={fact.label}>
+                      {index>0&&<div style={{width:'1px',background:'var(--device-high)'}}/>}
+                      <div style={{textAlign:'center',flex:1}}>
+                        <div style={{fontSize:'0.7rem',color:'var(--text-secondary)',textTransform:'uppercase'}}>{fact.label}</div>
+                        <div style={{color:fact.label==='My Role'?'var(--accent-primary)':'var(--text-primary)',fontWeight:'bold',fontSize:'0.9rem'}}>{fact.value}</div>
+                      </div>
+                    </React.Fragment>)}
+                  </div>}
 
                   <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '20px', lineHeight: '1.5' }}>
                     {selectedProject.project_description}
@@ -175,6 +177,7 @@ const ProjectPhone = () => {
                   >
                     Open Actual Project 🚀
                   </a> : <p style={{color:'var(--text-secondary)',fontSize:'.8rem'}}>{/government|not available publicly|not publicly available/i.test(selectedProject.project_description || "") ? "Not available publicly." : "Public project link not verified."}</p>}
+                  {demo && <a className="project-demo-link" href={demo.href} target="_blank" rel="noopener noreferrer">{demo.label} ↗</a>}
                 </div>
               </div>
             )}

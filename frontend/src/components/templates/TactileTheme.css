@@ -256,3 +256,6 @@ body.light-theme .portfolio-shell .project-device{--text-primary:#25312d;--text-
 .portfolio-shell .project-directory p{font-size:.87rem;line-height:1.5;color:var(--text-secondary);margin:10px 0;}
 .portfolio-shell .project-directory a{font-size:.86rem;color:var(--accent-primary);text-decoration:underline;}
 .portfolio-shell .project-directory :is(summary,a):focus-visible{outline:2px solid var(--tactile-highlight-text);outline-offset:3px;}
+
+.portfolio-shell .project-demo-link{display:block;text-align:center;color:var(--accent-primary);font-weight:600;font-size:.85rem;text-decoration:underline;padding:12px;margin-top:8px;border:1px solid var(--device-edge);border-radius:14px;background:var(--device-surface);}
+.portfolio-shell .project-demo-link:focus-visible{outline:2px solid var(--tactile-highlight-text);outline-offset:2px;}
