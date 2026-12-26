@@ -1,112 +1,48 @@
-import { useEffect, useRef } from 'react';
-import { easeOutCubic, interpolateParticle, particleCount, particleTargets } from './particleField';
+import {useEffect,useRef,useState} from 'react';
+import {canTransferParticleCanvas} from './cursorParticleEngine.mjs';
 
-/**
- * One canvas, no continuous idle animation. Section changes redraw a brief
- * monochrome point-cloud morph; reduced-motion viewers get a static field.
- * portraitData contains derived monochrome points from the verified, user-authorized local portrait (not the original image).
- */
-export default function GalaxyBackground({ variant = 'hero', portraitData }) {
-  const canvasRef = useRef(null);
-  const engineRef = useRef(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext('2d');
-    if (!ctx) return undefined;
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let width=0,height=0,frame=0,activeVariant='hero',portrait=null;
-    let current=[], target=[], reduced=media.matches;
-    let tone=document.body.classList.contains('light-theme') ? 0 : 255;
-
-    function draw() {
-      ctx.clearRect(0,0,width,height);
-      // A tiny local shadow follows only the portrait particles, never a
-      // rectangular backing surface. Ambient section fields stay unchanged.
-      const reliefCount=activeVariant==='hero' && portrait?.points?.length
-        ? Math.min(portrait.points.length,Math.floor(current.length*.84)) : 0;
-      for(let i=0;i<reliefCount;i++) {
-        const p=current[i];
-        if(p.alpha<.14) continue;
-        ctx.fillStyle=`rgba(0,0,0,${p.alpha*(tone===0?.13:.17)})`;
-        ctx.beginPath();
-        ctx.arc(p.x+.55,p.y+.8,p.radius+.10,0,Math.PI*2);
-        ctx.fill();
-      }
-      for(const point of current) {
-        ctx.fillStyle=`rgba(${tone},${tone},${tone},${point.alpha})`;
-        ctx.beginPath();
-        ctx.arc(point.x,point.y,point.radius,0,Math.PI*2);
-        ctx.fill();
-      }
-    }
-    function stop() { if(frame) cancelAnimationFrame(frame); frame=0; }
-    function settle() { stop(); current=target; draw(); }
-    function retarget(animated=true) {
-      stop();
-      target=particleTargets({width,height,variant:activeVariant,count:particleCount(width,height),portrait,light:tone===0});
-      canvas.dataset.particleVariant=activeVariant;
-      canvas.dataset.particleMode=activeVariant==='hero' && portrait?.points.length ? 'portrait' : 'field';
-      if (!animated || reduced || document.hidden || current.length!==target.length) {
-        settle(); return;
-      }
-      const from=current;
-      let started;
-      function animate(now) {
-        if(started===undefined) started=now;
-        const progress=Math.min(1,(now-started)/1150);
-        const eased=easeOutCubic(progress);
-        current=target.map((p,i)=>interpolateParticle(from[i],p,eased));
-        draw();
-        if(progress<1) frame=requestAnimationFrame(animate);
-        else { frame=0; current=target; }
-      }
-      frame=requestAnimationFrame(animate);
-    }
-    function resize() {
-      width=Math.max(1,window.innerWidth);height=Math.max(1,window.innerHeight);
-      const dpr=Math.min(1.75,window.devicePixelRatio || 1);
-      canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
-      ctx.setTransform(dpr,0,0,dpr,0,0);
-      retarget(false);
-    }
-    function motionChange(event){ reduced=event.matches;settle(); }
-    function visibilityChange(){ if(document.hidden) stop(); else settle(); }
-    const themeObserver=new MutationObserver(()=>{
-      tone=document.body.classList.contains('light-theme')?0:255;
-      retarget(false);
-    });
-    themeObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
-    window.addEventListener('resize',resize);
-    document.addEventListener('visibilitychange',visibilityChange);
-    media.addEventListener('change',motionChange);
-    engineRef.current = {
-      setVariant(next) { if(next!==activeVariant){activeVariant=next;retarget();} },
-      setPortrait(next) { portrait=next;retarget(); },
-    };
-    resize();
-
-    return ()=>{
-      stop();themeObserver.disconnect();
-      window.removeEventListener('resize',resize);
-      document.removeEventListener('visibilitychange',visibilityChange);
-      media.removeEventListener('change',motionChange);
-      engineRef.current=null;
-    };
-  },[]);
-
-  useEffect(()=>{engineRef.current?.setVariant(variant);},[variant]);
-
-  useEffect(()=>{
-    // Assemble portrait during the same page-element opening, not after an overlay.
-    if(!portraitData) {engineRef.current?.setPortrait(null);return undefined;}
-    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      engineRef.current?.setPortrait(portraitData);
-      return undefined;
-    }
-    const timer=window.setTimeout(()=>engineRef.current?.setPortrait(portraitData),120);
-    return ()=>window.clearTimeout(timer);
-  },[portraitData]);
-
-  return <canvas ref={canvasRef} id="galaxy-canvas" aria-hidden="true" className="portfolio-particle-canvas"/>;
+/** Prepare in a worker promptly at page mount; the canvas is transferred and
+ * painted only after real page readiness. Unsupported browsers load and run
+ * their compatibility engine only after that same paint gate. */
+export default function GalaxyBackground({variant='hero',activate=false}){
+ const canvasRef=useRef(null),controllerRef=useRef(null);
+ const [fallback,setFallback]=useState(false);
+ const latestRef=useRef({variant,activate});latestRef.current={variant,activate};
+ useEffect(()=>{
+  const canvas=canvasRef.current,media=window.matchMedia('(prefers-reduced-motion: reduce)');if(!canvas)return;
+  let worker=null,engine=null,transferred=false,active=false,loadingFallback=false,disposed=false;
+  const lowPower=(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;
+  const state=()=>({width:innerWidth,height:innerHeight,ratio:devicePixelRatio||1,variant:latestRef.current.variant,tone:document.body.classList.contains('light-theme')?0:255,reduced:media.matches,hidden:document.hidden,options:{initialReduced:media.matches,initialTone:document.body.classList.contains('light-theme')?0:255,lowPower}});
+  const mark=name=>{try{performance.mark(name);}catch{}};
+  const onMode=(v,m)=>{canvas.dataset.particleVariant=v;canvas.dataset.particleMode=m;};
+  const show=()=>{if(disposed)return;canvas.hidden=false;canvas.dataset.renderStage='active';mark('portfolio-particle-ui-active');};
+  const fail=()=>{if(disposed)return;canvas.hidden=true;if(transferred)setFallback(true);else{worker?.terminate();worker=null;canvas.dataset.renderEngine='local';if(latestRef.current.activate)activateCanvas();}};
+  const canWorker=!fallback&&canTransferParticleCanvas(canvas,globalThis.Worker);
+  if(canWorker){
+   try{worker=new Worker(new URL('./particleWorker.js',import.meta.url),{type:'module'});canvas.dataset.renderEngine='worker';canvas.dataset.renderStage='preparing';mark('portfolio-particle-prepare-request');
+    worker.onmessage=({data})=>{if(disposed)return;if(data.type==='error'){fail();return;}if(data.type==='prepared'){canvas.dataset.prepared='true';canvas.dataset.preparedCount=String(data.count);mark('portfolio-particle-prepared');}else if(data.type==='mode')onMode(data.variant,data.mode);else if(data.type==='activated'){onMode(data.variant,data.mode);show();}};
+    worker.onerror=fail;worker.postMessage({type:'prepare',state:state()});
+   }catch{worker?.terminate();worker=null;canvas.dataset.renderEngine='local';}
+  }else canvas.dataset.renderEngine='local';
+  async function activateCanvas(){if(disposed||active||loadingFallback||!latestRef.current.activate||document.hidden)return;
+   if(worker){try{const offscreen=canvas.transferControlToOffscreen();transferred=true;active=true;canvas.dataset.renderStage='attaching';mark('portfolio-particle-ui-attach');worker.postMessage({type:'activate',canvas:offscreen,state:state()},[offscreen]);return;}catch{fail();return;}}
+   loadingFallback=true;
+   try{const [{createParticleEngine},{prepareParticleState},packed]=await Promise.all([import('./particleEngine.js'),import('./particlePreparation.mjs'),fetch('/particles/raj-portrait-packed.json',{priority:'low'}).then(r=>{if(!r.ok)throw new Error('Portrait unavailable');return r.json();})]);if(disposed)return;if(document.hidden){loadingFallback=false;return;}
+    const s=state();mark('portfolio-particle-compatibility-prepare');const prepared=prepareParticleState({...s,portrait:packed});engine=createParticleEngine(canvas,{...s.options,onMode});if(!engine)return;active=true;mark('portfolio-particle-ui-attach');canvas.dataset.prepared='true';engine.activatePrepared(prepared,s.ratio,{reduced:s.reduced,hidden:s.hidden});show();
+   }catch{canvas.dataset.renderStage='unavailable';}finally{loadingFallback=false;}
+  }
+  const post=(type,...args)=>{if(worker)worker.postMessage({type,args});else if(engine)engine[type]?.(...args);};
+  const resize=()=>post('resize',innerWidth,innerHeight,devicePixelRatio||1);
+  const motionChange=e=>post('setReduced',e.matches);
+  const visibilityChange=()=>{post('setHidden',document.hidden);if(!document.hidden&&latestRef.current.activate)activateCanvas();};
+  const themeObserver=new MutationObserver(()=>post('setTone',document.body.classList.contains('light-theme')?0:255));
+  themeObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
+  addEventListener('resize',resize);document.addEventListener('visibilitychange',visibilityChange);media.addEventListener('change',motionChange);
+  controllerRef.current={activate:activateCanvas,setVariant:next=>post('setVariant',next)};
+  if(latestRef.current.activate)activateCanvas();
+  return()=>{disposed=true;worker?.postMessage({type:'stop'});worker?.terminate();engine?.stop();themeObserver.disconnect();removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibilityChange);media.removeEventListener('change',motionChange);controllerRef.current=null;};
+ },[fallback]);
+ useEffect(()=>{controllerRef.current?.setVariant(variant)},[variant,fallback]);
+ useEffect(()=>{if(activate)controllerRef.current?.activate()},[activate,fallback]);
+ return <canvas key={fallback?'local':'auto'} ref={canvasRef} id="galaxy-canvas" hidden aria-hidden="true" className="portfolio-particle-canvas" data-render-stage="pending"/>;
 }

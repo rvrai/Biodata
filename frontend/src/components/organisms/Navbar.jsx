@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { revealTheme } from '../../utils/inkTransition.mjs';
 
 const Icon = ({ kind }) => (
   <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -15,7 +17,7 @@ export const visibleNavSections = sections => (sections || []).filter(section =>
   section.is_visible && section.section_type !== 'footer' && section.section_type !== 'hero'
 );
 
-const Navbar = ({ profile, sections }) => {
+const Navbar = ({ profile, sections, activeSection }) => {
   const [scrolled, setScrolled] = useState(false);
   const [isLightMode, setIsLightMode] = useState(()=>document.body.classList.contains('light-theme'));
   const [mobileOpen,setMobileOpen]=useState(false);
@@ -23,10 +25,12 @@ const Navbar = ({ profile, sections }) => {
   const home=sections?.find(section=>section.is_visible && section.section_type==='hero');
   const first=home || links[0];
 
-  const toggleTheme = () => {
-    const next=!isLightMode;
-    setIsLightMode(next);
-    document.body.classList.toggle('light-theme',next);
+  const toggleTheme = event => {
+    revealTheme(event,()=>flushSync(()=>{
+      const next=!document.body.classList.contains('light-theme');
+      document.body.classList.toggle('light-theme',next);
+      setIsLightMode(next);
+    }));
   };
 
   useEffect(() => {
@@ -44,6 +48,7 @@ const Navbar = ({ profile, sections }) => {
   const renderLink=section=>(
     <a key={section.id || section.section_type} href={'#'+section.section_type}
        className={'nav-tile'+(section.section_type==='contact'?' nav-contact':'')}
+       aria-current={activeSection===section.section_type?'location':undefined}
        onClick={()=>setMobileOpen(false)}>
       {section.section_type==='contact' && <Icon kind="contact"/>}
       {section.name || section.title || section.section_type}
@@ -56,7 +61,7 @@ const Navbar = ({ profile, sections }) => {
         <a href={first?'#'+first.section_type:'#main'} className="nav-brand" aria-label={profile?.name ? profile.name+' portfolio': 'Portfolio'}>
           https://rajvaibhavrai.in
         </a>
-        {first && <a href={'#'+first.section_type} className="nav-tile nav-home" aria-label="Home" onClick={()=>setMobileOpen(false)}><Icon kind="home"/></a>}
+        {first && <a href={'#'+first.section_type} className="nav-tile nav-home" aria-label="Home" aria-current={activeSection===first.section_type?'location':undefined} onClick={()=>setMobileOpen(false)}><Icon kind="home"/></a>}
         <div className="nav-links">{links.map(renderLink)}</div>
         <button type="button" className="nav-tile nav-theme" aria-label="Toggle light or dark theme" aria-pressed={isLightMode} onClick={toggleTheme}><Icon kind={isLightMode?'sun':'moon'}/></button>
         <button type="button" className="nav-tile mobile-menu-btn" aria-label={mobileOpen?'Close menu':'Menu'} aria-controls="portfolio-mobile-menu" aria-expanded={mobileOpen} onClick={()=>setMobileOpen(!mobileOpen)}><Icon kind={mobileOpen?'close':'menu'}/></button>

@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { buildMailto } from '../../utils/format';
-import { portfolioService } from '../../services/api';
 import LiquidButton from '../atoms/LiquidButton';
 import ThankYouModal from './ThankYouModal';
 
@@ -63,15 +61,11 @@ const Contact = ({ socialLinks }) => {
         {workflowSteps.map((step, i) => {
           const isCode = step === 'CODE';
           return (
-            <motion.div 
-              key={step} 
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
+            <div
+              key={step}
               style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '15px', minWidth: '80px' }}
             >
-              <div 
+              <div
                 className="glass" 
                 style={{ 
                   width: '50px', 
@@ -98,14 +92,14 @@ const Contact = ({ socialLinks }) => {
               }}>
                 {step}
               </span>
-            </motion.div>
+            </div>
           );
         })}
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '4rem', maxWidth: '1000px', margin: '0 auto' }}>
         {/* Contact Form */}
-        <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
+        <div>
           <form onSubmit={handleSubmit} className="glass" style={{ padding: '3rem', borderRadius: '24px', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
             <h3 style={{ marginBottom: '0.5rem', fontSize: '1.5rem', fontFamily: 'JetBrains Mono', color: 'var(--accent-primary)' }}>Send a Message</h3>
 
@@ -160,11 +154,11 @@ const Contact = ({ socialLinks }) => {
               {status.msg && <div style={{ color: status.type === 'success' ? '#16a34a' : '#dc2626', textAlign: 'center', marginTop: '0.5rem', fontFamily: 'JetBrains Mono', fontSize: '0.9rem' }}>{status.msg}</div>}
             </div>
           </form>
-        </motion.div>
+        </div>
 
         {/* Hit Me Up Links */}
-        <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-          <h3 style={{ marginBottom: '2rem', fontSize: '2rem' }}>Hit Me Up</h3>
+        <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+          <h3 className="contact-social-heading" style={{ marginBottom: '2rem', fontSize: '2rem' }}>Hit Me Up</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
             {socialLinks?.map(link => (
               <a 
@@ -172,7 +166,7 @@ const Contact = ({ socialLinks }) => {
                 href={link.url} 
                 target="_blank" 
                 rel="noreferrer"
-                className="glass hover-lift"
+                className="glass hover-lift contact-social-link"
                 style={{
                   padding: '1.5rem',
                   borderRadius: '20px',
@@ -199,7 +193,7 @@ const Contact = ({ socialLinks }) => {
               </a>
             ))}
           </div>
-        </motion.div>
+        </div>
       </div>
 
       <ThankYouModal open={showThanks} onClose={() => setShowThanks(false)} />

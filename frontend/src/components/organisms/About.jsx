@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { usePortfolio } from '../../context/PortfolioContext';
 import useAbout from '../../hooks/useAbout';
 import CountUp from '../atoms/CountUp';
@@ -37,10 +36,7 @@ const About = () => {
         {/* Top Row: Location & Stats */}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2rem' }}>
           {/* Location Hover Card (India representation) */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+          <div
             className="glass hover-lift"
             style={{
               flex: '1 1 300px',
@@ -61,14 +57,10 @@ const About = () => {
             <p style={{ fontFamily: 'JetBrains Mono', color: 'var(--accent-saffron)', fontSize: '0.9rem' }}>
               25.59°N 85.14°E · GMT+5:30
             </p>
-          </motion.div>
+          </div>
 
           {/* Impact Stats Card */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
+          <div
             className="glass hover-lift"
             style={{
               flex: '1 1 300px',
@@ -99,15 +91,11 @@ const About = () => {
             <div style={{ marginTop: '25px', fontSize: '0.95rem', color: 'var(--accent-saffron)', fontFamily: 'JetBrains Mono', textAlign: 'center', background: 'rgba(255,106,0,0.1)', padding: '8px 15px', borderRadius: '20px' }}>
               🚀 {downloads} Downloads Impact
             </div>
-          </motion.div>
+          </div>
         </div>
 
         {/* Bio Card */}
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2 }}
+        <div
           className="glass"
           style={{
             padding: '2.5rem',
@@ -121,7 +109,7 @@ const About = () => {
           <p style={{ fontSize: '1.15rem', color: 'var(--text-secondary)', lineHeight: '1.8' }}>
             {profile?.bio || "I'm a Senior Android Developer with over 5 years of experience building scalable, high-performance mobile applications. I care deeply about clean architecture, modern Android components, and delivering user-centric products."}
           </p>
-        </motion.div>
+        </div>
       </div>
 
       {/* The Three Pillars */}

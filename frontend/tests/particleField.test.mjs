@@ -46,3 +46,18 @@ test('transition reaches exact target and interpolation is clamped',()=>{
   assert.deepEqual(interpolateParticle(a,b,2),b);
   assert.ok(interpolateParticle(a,b,easeOutCubic(.5)).x>50);
 });
+
+// Packed points retain original verified portrait geometry and weights.
+test('packed portrait round-trips every supplied sample within uint16 error', async () => {
+  const {decodePortrait}=await import('../src/components/atoms/particleField.js');
+  const fs=await import('node:fs/promises');
+  const original=JSON.parse(await fs.readFile(new URL('../src/assets/raj-portrait-points.json',import.meta.url),'utf8'));
+  const packed=JSON.parse(await fs.readFile(new URL('../public/particles/raj-portrait-packed.json',import.meta.url),'utf8'));
+  const actual=decodePortrait(packed);
+  assert.equal(actual.points.length,original.points.length);
+  assert.equal(actual.aspect,original.aspect);
+  actual.points.forEach((point,i)=>Object.keys(point).forEach(key=>assert.ok(Math.abs(point[key]-original.points[i][key])<=.5/65535+1e-12)));
+});
+
+import {particleMotionBudget as movingBudget} from '../src/components/atoms/particleField.js';
+test('low-power motion budget bounds animated samples and rate without changing settled point budget',()=>{const phone=movingBudget(390,true),normal=movingBudget(390,false);assert.ok(phone.samples<normal.samples);assert.ok(phone.fps<normal.fps);assert.ok(phone.duration<=normal.duration);assert.equal(movingBudget(1280,false).samples,2000);});

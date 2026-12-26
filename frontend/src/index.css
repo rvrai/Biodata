@@ -1,3 +1,7 @@
+/* Exact original Google Fonts Latin WOFF2 files, SIL OFL 1.1.
+ * Licenses in /fonts; other scripts use the existing system fallback. */
+@font-face {font-family:'Comfortaa';font-style:normal;font-weight:400 700;font-display:swap;src:url('/fonts/comfortaa-v47.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face {font-family:'JetBrains Mono';font-style:normal;font-weight:400 700;font-display:swap;src:url('/fonts/jetbrainsmono-v24.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
 :root {
   --bg-primary: #0a0a0a;
   --accent-primary: #00d9ff;
@@ -40,7 +44,7 @@ body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   font-family: 'Comfortaa', sans-serif;
-  cursor: none; /* For GlassCursor */
+  cursor: auto;
 }
 
 /* Custom Scrollbar */
@@ -214,3 +218,8 @@ body.light-theme .portfolio-shell #education h3,
 body.light-theme .portfolio-shell #education .glass > div:last-child {
   color: var(--text-primary) !important;
 }
+
+@media(prefers-reduced-motion:no-preference){html {scroll-behavior:smooth;}}
+html {scroll-padding-top:95px;}
+
+.portfolio-particle-canvas[hidden]{display:none!important;}

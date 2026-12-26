@@ -1,0 +1,42 @@
+import {useEffect,useRef,useState,lazy,Suspense} from 'react';
+import {Routes,Route,Navigate} from 'react-router-dom';
+import {supabase} from '../lib/supabase';
+import DatabaseRecovery from './DatabaseRecovery';
+const AdminLogin=lazy(()=>import('./AdminLogin'));
+const AdminDashboard=lazy(()=>import('./AdminDashboard'));
+const Placeholder=()=> <div role="status" aria-live="polite" style={{minHeight:'100vh',background:'#20242a',color:'#fff',display:'grid',placeItems:'center'}}>Verifying access…</div>;
+export default function AdminRoutes(){
+ const [status,setStatus]=useState('checking');
+ const refreshRef=useRef(()=>{});
+ useEffect(()=>{
+   let active=true,revision=0,subscription;
+   const clear=(reason='anonymous')=>{localStorage.removeItem('adminToken');if(active)setStatus(reason);};
+   const refresh=async()=>{
+     const run=++revision;
+     try{
+       const result=await supabase.auth.getSession();const session=result.data?.session;
+       if(!active||run!==revision)return;
+       if(result.error||!session||typeof supabase.auth.getUser!=='function'){clear();return;}
+       // Validate the session with the real provider rather than trusting a local token.
+       const verified=await supabase.auth.getUser();
+       if(!active||run!==revision)return;
+       if(verified.error||!verified.data?.user||verified.data.user.id!==session.user?.id){clear();return;}
+       // Consult the existing server-owned role table under its own RLS policy.
+       const roleResult=await supabase.from('user_roles').select('role').eq('user_id',verified.data.user.id).maybeSingle();
+       if(!active||run!==revision)return;
+       if(roleResult.error||!['super_admin','admin'].includes(roleResult.data?.role)){clear('forbidden');return;}
+       localStorage.setItem('adminToken',session.access_token);setStatus('authenticated');
+     }catch{if(active&&run===revision)clear();}
+   };
+   refreshRef.current=refresh;
+   // Defer provider calls until the auth callback returns to avoid re-entrant locks.
+   try{subscription=supabase.auth.onAuthStateChange((event,session)=>{if(!active)return;if(!session){++revision;clear();}else setTimeout(()=>{if(active)refresh()},0);}).data.subscription;}
+   catch{clear();}
+   refresh();
+   return()=>{active=false;++revision;refreshRef.current=()=>{};subscription?.unsubscribe();};
+ },[]);
+ return <><DatabaseRecovery onReady={()=>refreshRef.current()}/>{status==='checking'?<Placeholder/>:<Suspense fallback={<Placeholder/>}><Routes>
+   <Route path="login" element={status==='authenticated'?<Navigate to="/admin" replace/>:<AdminLogin accessError={status==='forbidden'?'This account is not authorized for admin access.':null} onLogin={()=>refreshRef.current()}/>}/>
+   <Route path="*" element={status==='authenticated'?<AdminDashboard/>:<Navigate to="/admin/login" replace/>}/>
+ </Routes></Suspense>}</>;
+}

@@ -1,18 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 const STORAGE_KEY = 'cookie_consent';
 
 const CookieConsent = () => {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    try {
-      if (!localStorage.getItem(STORAGE_KEY)) setVisible(true);
-    } catch {
-      setVisible(false);
-    }
-  }, []);
+  // Render the actual notice on first paint rather than inserting a fixed
+  // overlay after mount. Existing choices are honored before rendering.
+  const [visible, setVisible] = useState(() => {
+    try { return !localStorage.getItem(STORAGE_KEY); }
+    catch { return true; }
+  });
 
   const decide = (choice) => {
     try {

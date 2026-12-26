@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 
 const Education = ({ education }) => {
   return (
@@ -11,12 +10,8 @@ const Education = ({ education }) => {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem', maxWidth: '800px', margin: '0 auto' }}>
         {education?.map((edu, idx) => (
-          <motion.div
+          <div
             key={edu.id}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: idx * 0.1 }}
             className="glass"
             style={{ padding: '2rem', borderRadius: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}
           >
@@ -28,7 +23,7 @@ const Education = ({ education }) => {
             <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: '#fff' }}>
               {edu.year}
             </div>
-          </motion.div>
+          </div>
         ))}
       </div>
     </section>

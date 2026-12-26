@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import LiquidButton from '../atoms/LiquidButton';
 
 const FALLBACK_TITLES = ["ANDROID", "PROGRAMMER", "DEVELOPER", "ENGINEER"];
@@ -91,7 +90,7 @@ const Hero = ({ profile, section }) => {
 
       {/* Orbiting Tech Icons - Dynamic from DB */}
       {bubbles.map((bubble, i) => (
-        <div key={bubble.id || i} className={`orbit-icon ${parseFloat(bubble.pos_x)>0 && Math.abs(parseFloat(bubble.pos_y))<200?"portrait-clear":""}`} style={{ top: '50%', left: '50%', transform: `translate(calc(-50% + ${bubble.pos_x}), calc(-50% + ${bubble.pos_y}))`, animationDelay: `${i * 0.3}s` }}>
+        <div aria-hidden="true" key={bubble.id || i} className={`orbit-icon ${parseFloat(bubble.pos_x)>0 && Math.abs(parseFloat(bubble.pos_y))<200?"portrait-clear":""}`} style={{ top: '50%', left: '50%', transform: `translate(calc(-50% + ${bubble.pos_x}), calc(-50% + ${bubble.pos_y}))`, animationDelay: `${i * 0.3}s` }}>
           <div className="glass" style={{ padding: '8px', borderRadius: '12px' }}><span style={{ color: bubble.color, fontSize: '14px', fontWeight: 'bold' }}>{bubble.icon}</span></div>
           <span style={{ fontSize: '10px', color: bubble.color, marginTop: '4px' }}>{bubble.label}</span>
         </div>
@@ -99,13 +98,13 @@ const Hero = ({ profile, section }) => {
 
       {/* Floating Mail Icon Right Bottom */}
       <div style={{ position: 'absolute', bottom: '10%', right: '5%', zIndex: 10 }}>
-        <a href="#contact" className="glass hover-lift" style={{ width: '50px', height: '50px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-primary)', textDecoration: 'none' }}>
+        <a href="#contact" aria-label="Contact Raj" className="glass hover-lift" style={{ width: '50px', height: '50px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--accent-primary)', textDecoration: 'none' }}>
           <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
         </a>
       </div>
 
       {/* Main Content */}
-      <motion.div
+      <div
         className="hero-actual-content"
         style={{ maxWidth: '900px', width: '100%', zIndex: 2, position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center' }}
       >
@@ -136,14 +135,10 @@ const Hero = ({ profile, section }) => {
         
         {/* In-flow Gradient Text Slider */}
         <div className="hero-assembly-piece hero-title-slider" style={{ width: '100%', display: 'flex', justifyContent: 'center', position: 'relative', height: 'clamp(4rem, 15vw, 9.5rem)', margin: '0.5rem 0 1rem 0' }}>
-          <AnimatePresence mode="wait">
-            <motion.span 
+          <span className="portfolio-sr-only">{titles[titleIdx]}</span>
+            <span className="portfolio-title-enter"
               key={titleIdx}
-              aria-label={titles[titleIdx]}
-              initial={{ y: 30, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -30, opacity: 0 }}
-              transition={{ duration: 0.4 }}
+              aria-hidden="true"
               style={{
                 position: 'absolute',
                 fontSize: 'clamp(2.2rem, 7vw, 6.5rem)',
@@ -156,19 +151,19 @@ const Hero = ({ profile, section }) => {
               }}
             >
               {assembledGlyphs(titles[titleIdx],180)}
-            </motion.span>
-          </AnimatePresence>
+            </span>
         </div>
 
         {/* Pagination Dots Slider */}
         <div className="hero-assembly-piece hero-pagination" style={{ display: 'flex', gap: '8px', justifyContent: 'center', margin: '0.5rem 0 2.5rem 0' }}>
           {titles.map((_, idx) => (
-            <div 
+            <button type="button"
               key={idx}
+              aria-label={`Show ${titles[idx]}`} aria-pressed={idx===titleIdx}
               onClick={() => setTitleIdx(idx)}
               style={{ 
-                width: idx === titleIdx ? '24px' : '6px', 
-                height: '6px', 
+                width: '24px',
+                height: '24px', padding: 0, border: 0,
                 borderRadius: '3px', 
                 background: idx === titleIdx ? 'var(--accent-primary)' : 'rgba(255,255,255,0.2)',
                 transition: 'all 0.3s ease',
@@ -198,7 +193,7 @@ const Hero = ({ profile, section }) => {
             {config.cta_text}
           </a>
         </div>
-      </motion.div>
+      </div>
 
       <style>{`
         @keyframes floatOrbit {

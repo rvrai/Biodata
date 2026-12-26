@@ -39,7 +39,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,webp,svg,woff,woff2}', 'particles/raj-portrait-packed.json'],
         // Never precache the server-side data fallback or heavy binary assets
         globIgnores: ['**/cache/data.json', '**/cache/data.md', '**/Raj_Vaibhav_Rai_Android.pdf'],
         navigateFallback: '/index.html',
@@ -78,38 +78,14 @@ export default defineConfig({
               }
             }
           },
-          {
-            urlPattern: /^https:\/\/erapzxkcacxzhbzwifhl\.supabase\.co\/.*/i,
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'supabase-api-cache',
-              expiration: {
-                maxEntries: 50,
-                maxAgeSeconds: 60 * 60 * 24 // <== 1 day
-              },
-              cacheableResponse: {
-                statuses: [0, 200]
-              }
-            }
-          }
+
         ]
       }
     })
   ],
   build: {
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes('node_modules')) {
-            if (id.includes('react')) return 'vendor-react';
-            if (id.includes('framer-motion')) return 'vendor-framer';
-            if (id.includes('supabase')) return 'vendor-supabase';
-            if (id.includes('lucide') || id.includes('lenis')) return 'vendor-ui';
-            return 'vendor';
-          }
-        }
-      }
-    },
+    // Default graph-based chunks keep lazy routes & decorative assets
+    // out of the public startup bundle; no deployment/PWA change.
     chunkSizeWarningLimit: 1000,
     cssCodeSplit: true,
     minify: 'terser',
@@ -121,8 +97,6 @@ export default defineConfig({
     }
   },
   define: {
-    'import.meta.env.VITE_SUPABASE_URL': JSON.stringify('https://erapzxkcacxzhbzwifhl.supabase.co'),
-    'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVyYXB6eGtjYWN4emhiendpZmhsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA4ODI5MzQsImV4cCI6MjA4NjQ1ODkzNH0.exlba7EcAZKsUgsmPY3B34j6dH_5_ZwpHFKhMShsHP8'),
     'import.meta.env.VITE_SITE_URL': JSON.stringify('https://rajvaibhavrai.site')
   }
 })

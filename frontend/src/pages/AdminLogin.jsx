@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { supabase } from '../lib/supabase';
 
-const AdminLogin = ({ onLogin }) => {
+const AdminLogin = ({ onLogin, accessError }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -15,7 +15,7 @@ const AdminLogin = ({ onLogin }) => {
       });
       if (error) throw error;
       
-      localStorage.setItem('adminToken', data.session.access_token);
+      if (!data?.session) throw new Error('Unable to verify sign-in');
       onLogin();
     } catch (err) {
       setError(err.message || 'Invalid credentials');
@@ -45,7 +45,7 @@ const AdminLogin = ({ onLogin }) => {
       >
         <h2 style={{ textAlign: 'center', color: 'var(--accent-primary)', marginBottom: '1rem' }}>Admin Access</h2>
         
-        {error && <div style={{ color: '#ef4444', textAlign: 'center' }}>{error}</div>}
+        {(error || accessError) && <div role="alert" style={{ color: '#ef4444', textAlign: 'center' }}>{error || accessError}</div>}
         
         <input 
           type="email" 

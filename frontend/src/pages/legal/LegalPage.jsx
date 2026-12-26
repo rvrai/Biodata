@@ -26,7 +26,7 @@ export const A = ({ href, children }) =>
 
 const LegalPage = ({ title, lastUpdated, children }) => (
   <main
-    id="main"
+    id="main" className="portfolio-page-enter"
     style={{
       minHeight: '100vh',
       background: 'var(--bg-primary)',

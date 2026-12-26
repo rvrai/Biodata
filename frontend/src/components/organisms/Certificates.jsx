@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 
 const Certificates = ({ certificates }) => {
   const [selectedImg, setSelectedImg] = useState(null);
@@ -21,12 +20,8 @@ const Certificates = ({ certificates }) => {
         margin: '0 auto'
       }}>
         {certificates.map((cert, idx) => (
-          <motion.div
+          <div
             key={cert.id}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: idx * 0.1 }}
             className="glass hover-lift"
             style={{
               padding: '1.5rem',
@@ -79,17 +74,13 @@ const Certificates = ({ certificates }) => {
               <p style={{ fontSize: '0.85rem', color: 'var(--accent-primary)', margin: 0 }}>{cert.issuer}</p>
               <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '8px' }}>{cert.issue_date}</p>
             </div>
-          </motion.div>
+          </div>
         ))}
       </div>
 
       {/* Modal Dialog */}
-      <AnimatePresence>
         {selectedImg && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+          <div className="portfolio-modal-enter"
             style={{
               position: 'fixed',
               inset: 0,
@@ -103,10 +94,7 @@ const Certificates = ({ certificates }) => {
             }}
             onClick={() => setSelectedImg(null)}
           >
-             <motion.div
-               initial={{ scale: 0.9, opacity: 0 }}
-               animate={{ scale: 1, opacity: 1 }}
-               exit={{ scale: 0.9, opacity: 0 }}
+             <div className="portfolio-modal-panel-enter"
                style={{ position: 'relative', maxWidth: '90%', maxHeight: '90%' }}
                onClick={e => e.stopPropagation()}
              >
@@ -134,10 +122,9 @@ const Certificates = ({ certificates }) => {
                    <h3 style={{ color: '#fff', margin: 0 }}>{selectedImg.title}</h3>
                    <p style={{ color: 'var(--accent-primary)' }}>{selectedImg.issuer}</p>
                 </div>
-             </motion.div>
-          </motion.div>
+             </div>
+          </div>
         )}
-      </AnimatePresence>
 
       <style>{`
         .glass.hover-lift:hover .overlay-show {

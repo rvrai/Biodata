@@ -1,71 +1,36 @@
-import React, { useEffect, useState } from 'react';
-
-const GlassCursor = () => {
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [isHovering, setIsHovering] = useState(false);
-
-  useEffect(() => {
-    const updateCursorPosition = (e) => {
-      setPosition({ x: e.clientX, y: e.clientY });
-    };
-
-    const handleMouseOver = (e) => {
-      if (['A', 'BUTTON', 'INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
-        setIsHovering(true);
-      } else {
-        setIsHovering(false);
-      }
-    };
-
-    window.addEventListener('mousemove', updateCursorPosition);
-    window.addEventListener('mouseover', handleMouseOver);
-
-    return () => {
-      window.removeEventListener('mousemove', updateCursorPosition);
-      window.removeEventListener('mouseover', handleMouseOver);
-    };
-  }, []);
-
-  return (
-    <>
-      <style>{`
-        body { cursor: none !important; }
-        a, button, input, textarea { cursor: none !important; }
-      `}</style>
-      <div className="portfolio-cursor-ring"
-        style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          transform: `translate(${position.x}px, ${position.y}px) translate(-50%, -50%) scale(${isHovering ? 1.5 : 1})`,
-          width: '30px',
-          height: '30px',
-          borderRadius: '50%',
-          border: '1px solid var(--accent-primary)',
-          backgroundColor: 'rgba(0, 217, 255, 0.1)',
-          backdropFilter: 'blur(2px)',
-          boxShadow: '0 0 15px rgba(0, 217, 255, 0.3)',
-          pointerEvents: 'none',
-          zIndex: 9999,
-          transition: 'transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
-        }}
-      />
-      <div className="portfolio-cursor-dot"
-        style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          transform: `translate(${position.x}px, ${position.y}px) translate(-50%, -50%)`,
-          width: '4px',
-          height: '4px',
-          borderRadius: '50%',
-          backgroundColor: 'var(--accent-primary)',
-          pointerEvents: 'none',
-          zIndex: 10000
-        }}
-      />
-    </>
-  );
-};
-
-export default GlassCursor;
+import {useEffect,useRef,useState} from 'react';
+import {canTransferParticleCanvas,createCursorTrailEngine} from './cursorParticleEngine.mjs';
+// The native pointer stays intact. Particle generation/drawing uses a lazy
+// dedicated OffscreenCanvas worker on supported browsers; UI sends bounded
+// input and receives only the visibility state. No per-particle React updates.
+export default function GlassCursor(){
+ const ref=useRef(null),[fallback,setFallback]=useState(false);
+ useEffect(()=>{
+  const canvas=ref.current,reduced=matchMedia('(prefers-reduced-motion: reduce)');if(!canvas)return;
+  let worker=null,engine=null,transferred=false,last=0,lastX=0,lastY=0,disposed=false;
+  const setActive=active=>{if(disposed)return;canvas.hidden=!active;canvas.dataset.active=String(active);};
+  const useFallback=()=>{if(!disposed){setActive(false);setFallback(true);}};
+  function start(){if(engine)return engine;
+   if(!fallback&&canTransferParticleCanvas(canvas,globalThis.Worker)){
+    try{
+     worker=new Worker(new URL('./cursorParticleWorker.mjs',import.meta.url),{type:'module'});
+     const offscreen=canvas.transferControlToOffscreen();transferred=true;
+     worker.onmessage=({data})=>{if(data.type==='active')setActive(data.active);else if(data.type==='error')useFallback();};worker.onerror=useFallback;
+     worker.postMessage({type:'init',canvas:offscreen},[offscreen]);canvas.dataset.renderEngine='worker';
+     engine={emit:input=>worker.postMessage({type:'emit',input}),resize:(width,height)=>worker.postMessage({type:'resize',width,height}),clear:()=>worker.postMessage({type:'clear'}),stop:()=>worker.postMessage({type:'stop'})};return engine;
+    }catch{worker?.terminate();worker=null;if(transferred){useFallback();return null;}}
+   }
+   try{engine=createCursorTrailEngine(canvas,{onActive:setActive});canvas.dataset.renderEngine='local';return engine;}catch{return null;}
+  }
+  function clear(){engine?.clear();setActive(false);}
+  function emit(e,pulse=false){const shell=e.target.closest?.('.portfolio-shell');if(reduced.matches||document.hidden||!shell||shell.dataset.particleUiReady!=="true")return;if(!pulse&&e.pointerType!=='mouse')return;
+   const t=performance.now();if(!pulse&&(t-last<23||Math.hypot(e.clientX-lastX,e.clientY-lastY)<7))return;
+   const input={x:e.clientX,y:e.clientY,dx:e.clientX-lastX,dy:e.clientY-lastY,pulse,width:innerWidth,height:innerHeight,tone:document.body.classList.contains('light-theme')?0:255};last=t;lastX=e.clientX;lastY=e.clientY;
+   const activeEngine=start();if(activeEngine){setActive(true);activeEngine.emit(input);}
+  }
+  const move=e=>emit(e),down=e=>emit(e,true),resize=()=>engine?.resize(innerWidth,innerHeight);
+  window.addEventListener('resize',resize,{passive:true});window.addEventListener('pointermove',move,{passive:true});window.addEventListener('pointerdown',down,{passive:true});document.addEventListener('visibilitychange',clear);reduced.addEventListener('change',clear);
+  return()=>{disposed=true;engine?.stop();worker?.terminate();window.removeEventListener('resize',resize);window.removeEventListener('pointermove',move);window.removeEventListener('pointerdown',down);document.removeEventListener('visibilitychange',clear);reduced.removeEventListener('change',clear);};
+ },[fallback]);
+ return <canvas key={fallback?'local':'auto'} ref={ref} className="portfolio-pointer-trail" hidden width={1} height={1} aria-hidden="true"/>;
+}

@@ -15,14 +15,19 @@
 }
 .opening-assembly .assembly-letter {
   --glyph-dx:var(--dx); --glyph-dy:var(--dy);
-  animation: assemble-glyph 1150ms cubic-bezier(.18,.76,.2,1) var(--delay) both;
+  animation: assemble-glyph 1150ms cubic-bezier(.18,.76,.2,1) var(--delay) both, reveal-glyph 1150ms steps(1,end) var(--delay) both;
+  will-change: transform, opacity;
 }
 @keyframes assemble-glyph {
-  0% {opacity:0; transform:translate(var(--glyph-dx),var(--glyph-dy)) rotate(var(--angle)) scale(.8); clip-path:polygon(0 0,100% 0,100% 40%,45% 40%,45% 56%,100% 56%,100% 100%,0 100%,0 58%,32% 58%,32% 39%,0 39%);}
+  0% {opacity:0; transform:translate(var(--glyph-dx),var(--glyph-dy)) rotate(var(--angle)) scale(.8); }
   12%,30% {opacity:.95;transform:translate(var(--glyph-dx),var(--glyph-dy)) rotate(var(--angle)) scale(.84);}
-  48% {opacity:1;transform:translate(calc(var(--glyph-dx)*-.23),calc(var(--glyph-dy)*.48)) rotate(calc(var(--angle)*-.38)) scale(.93);clip-path:polygon(0 0,100% 0,100% 45%,60% 45%,60% 50%,100% 50%,100% 100%,0 100%,0 52%,26% 52%,26% 46%,0 46%);}
-  72% {transform:translate(calc(var(--glyph-dx)*.05),calc(var(--glyph-dy)*-.07)) rotate(calc(var(--angle)*.06));clip-path:inset(0);}
-  100% {opacity:1;transform:none;clip-path:inset(0);}
+  48% {opacity:1;transform:translate(calc(var(--glyph-dx)*-.23),calc(var(--glyph-dy)*.48)) rotate(calc(var(--angle)*-.38)) scale(.93);}
+  72% {transform:translate(calc(var(--glyph-dx)*.05),calc(var(--glyph-dy)*-.07)) rotate(calc(var(--angle)*.06));}
+  100% {opacity:1;transform:none;}
+}
+@keyframes reveal-glyph {
+  0% {clip-path:polygon(0 0,100% 0,100% 40%,45% 40%,45% 56%,100% 56%,100% 100%,0 100%,0 58%,32% 58%,32% 39%,0 39%);}
+  60%,100% {clip-path:none;}
 }
 .opening-assembly .assembly-nav {
   animation: assemble-nav 950ms cubic-bezier(.16,.84,.27,1) 380ms both;
@@ -31,12 +36,12 @@
 @media (min-width:1025px) { #hero .orbit-icon.portrait-clear { translate: 210px 0; }}
 .opening-assembly .orbit-icon { animation: assemble-orbit 650ms ease-out 750ms both!important; }
 @keyframes assemble-piece {
-  0% {opacity:0; transform:translate(var(--dx),var(--dy)) rotate(var(--angle)) scale(.68); clip-path: inset(35% 18% 18% 30%); filter:blur(2px);}
-  20% {opacity:.8; clip-path: inset(14% 9% 12% 12%);}
-  65% {opacity:1; clip-path:inset(0);filter:blur(0px);}
-  100% {opacity:1;transform:none;clip-path:inset(0);filter:none;}
+  0% {opacity:0; transform:translate(var(--dx),var(--dy)) rotate(var(--angle)) scale(.68); }
+  20% {opacity:.8; }
+  65% {opacity:1; }
+  100% {opacity:1;transform:none;}
 }
-@keyframes assemble-nav {0%{opacity:0;clip-path:inset(30% 48% 30% 48%);transform:translateY(-20px)} 100%{opacity:1;clip-path:inset(0);transform:none}}
+@keyframes assemble-nav {0%{opacity:0;transform:translateY(-20px) scale(.96)} 100%{opacity:1;transform:none}}
 @keyframes assemble-orbit {0%{opacity:0}100%{opacity:.5}}
 @media (max-width: 767px) {
   .opening-assembly .assembly-letter { --glyph-dx:calc(var(--dx)*.5); --glyph-dy:calc(var(--dy)*.55); }

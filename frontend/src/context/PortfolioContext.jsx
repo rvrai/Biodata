@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { portfolioService } from '../services/api';
 
 const PortfolioContext = createContext();
 
@@ -72,7 +71,7 @@ const LOCAL_DATA = {
       highlights: [
         "Led Android development using MVVM, Room, Firebase, Dagger/Hilt, and Jetpack.",
         "Integrated payment SDKs, search capabilities, and third-party services.",
-        "Reduced crash rates by 80% through optimization and debugging.",
+        "Improved application stability through debugging and optimization.",
         "Mentored junior developers and contributed to architectural decisions."
       ]
     },
@@ -87,32 +86,35 @@ const LOCAL_DATA = {
   ],
   projects: [
     {
-      id: 1, name: "HappyMob", description: "A platform for business to register and search local business.",
+      id: 'offline-rupyz', name: "Rupyz", project_icon:"/project-icons/rupyz.webp", project_url:"https://play.google.com/store/apps/details?id=com.app.rupyz", role:"Lead Developer", description:"Mobile ordering and field-sales application.", tech_stack:["Android","Kotlin"], is_featured:true
+    },
+    {
+      id: 1, name: "HappyMob", project_icon:"/project-icons/happymob.webp", project_url:"https://play.google.com/store/apps/details?id=com.app.happy_mob", description: "Business directory for discovering and registering local businesses.",
       tech_stack: ["Android", "Kotlin"], is_featured: true
     },
     {
-      id: 2, name: "Kido Protect Parental Control", description: "Parental control application for screen monitoring and restrictions.",
+      id: 2, name: "Kido Protect Parental Control", project_icon:"/project-icons/kido-protect.webp", project_url:"https://play.google.com/store/apps/details?id=com.kidoprotect.app", description: "Parental control app for managing screen time and app usage.",
       tech_stack: ["Kotlin", "Jetpack", "Firebase"], is_featured: true, playstore_url: "#"
     },
     {
-      id: 3, name: "DolledUp", description: "Social-commerce Android application integrating content and shopping.",
+      id: 3, name: "DolledUp", project_url:"https://play.google.com/store/apps/details?id=com.app.dolledup", description: "Social shopping application connecting content and shopping.",
       tech_stack: ["Kotlin", "MVVM", "Firebase", "REST APIs"], is_featured: true, playstore_url: "#"
     },
     {
-      id: 4, name: "Magenative Shopify App", description: "Mobile commerce builder for Shopify stores.",
+      id: 4, name: "Magenative Shopify App", project_icon:"/project-icons/magenative-shopify.webp", project_url:"https://play.google.com/store/apps/details?id=com.magenative.app", description: "Mobile commerce app builder for Shopify stores.",
       tech_stack: ["Java", "Kotlin", "APIs", "Push Notifications"], is_featured: true, playstore_url: "#"
     },
     {
-      id: 5, name: "Magenative Woocommerce App", description: "Sophisticated native Android solution for WooCommerce with dynamic experience. Seamlessly synchronizes products and categories.",
-      tech_stack: ["Java", "Kotlin", "WooCommerce API"], is_featured: false, playstore_url: "#"
+      id: 5, name: "WooCommerce mobile development", description: "Commerce application development. Public project link not verified.",
+      tech_stack: [], is_featured: false, playstore_url: "#"
     },
     {
-      id: 6, name: "Classical Archive", description: "Premier platform for classical music enthusiasts worldwide. Curated collection, seamless streaming.",
+      id: 6, name: "Classical Archive", project_url:"https://play.google.com/store/apps/details?id=com.classicalarchives", project_icon:"/project-icons/classical-archives.webp", description: "Android classical music streaming application with a catalog of recorded works and playback.",
       tech_stack: ["Android", "Streaming"], is_featured: false, playstore_url: "#"
     },
     {
-      id: 7, name: "ERP base Attendance system", description: "Freelancing project for third party to be introduced to government.",
-      tech_stack: ["Android", "ERP"], is_featured: false
+      id: 7, name: "Government software", description: "Not publicly available.",
+      tech_stack: [], is_featured: false
     }
   ],
   education: [

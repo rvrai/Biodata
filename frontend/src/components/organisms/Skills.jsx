@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import { groupBy } from '../../utils/format';
 
 const Skills = ({ skills }) => {
@@ -25,12 +24,8 @@ const Skills = ({ skills }) => {
         margin: '0 auto'
       }}>
         {groupedSkills && Object.entries(groupedSkills).map(([category, items], idx) => (
-          <motion.div
+          <div
             key={category}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: idx * 0.1 }}
             className="glass hover-lift"
             style={{ padding: '2.5rem', borderRadius: '24px' }}
           >
@@ -74,7 +69,7 @@ const Skills = ({ skills }) => {
                 </div>
               ))}
             </div>
-          </motion.div>
+          </div>
         ))}
       </div>
     </section>

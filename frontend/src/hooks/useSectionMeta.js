@@ -22,11 +22,16 @@ export default function useSectionMeta(sectionIds) {
       },
       { rootMargin: '-45% 0px -45% 0px', threshold: 0 }
     );
+    const entranceObserver = new IntersectionObserver(entries=>{
+      for(const entry of entries)if(entry.isIntersecting){
+        entry.target.dataset.entered='true';entranceObserver.unobserve(entry.target);
+      }
+    },{rootMargin:'0px',threshold:0.05});
     sectionIds.forEach((id) => {
       const el = document.getElementById(id);
-      if (el) observer.observe(el);
+      if (el) {observer.observe(el);if(id!=='hero')entranceObserver.observe(el);}
     });
-    return () => observer.disconnect();
+    return () => {observer.disconnect();entranceObserver.disconnect();};
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idsKey]);
 

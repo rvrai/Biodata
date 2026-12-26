@@ -1,7 +1,10 @@
 import { createClient } from '@supabase/supabase-js';
+import { createReadOnlyPreviewAuth } from './readOnlyPreviewAuth.mjs';
+import { selectBackendClient } from './publicBackendConfig.mjs';
+import { ReadOnlyPreviewQueryBuilder } from './readOnlyPreviewQuery.mjs';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://erapzxkcacxzhbzwifhl.supabase.co';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVyYXB6eGtjYWN4emhiendpZmhsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA4ODI5MzQsImV4cCI6MjA4NjQ1ODkzNH0.exlba7EcAZKsUgsmPY3B34j6dH_5_ZwpHFKhMShsHP8';
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 // Seed initial data matching database.sql
 const SEED_SECTIONS = [
@@ -76,7 +79,7 @@ const SEED_HERO_BUBBLES = [
 
 const SEED_CONTENT_ENTRIES = [
   {
-    id: 'fc6ba557-105a-4ab9-b098-5f487bc4673b',
+    id: 'offline-entry-1',
     section: 'personal_info',
     locale: 'en',
     name: 'Raj Vaibhav Rai',
@@ -91,7 +94,7 @@ const SEED_CONTENT_ENTRIES = [
     created_at: "2026-05-02T09:58:39.754812+00:00"
   },
   {
-    id: 'c2d09135-c4fc-407d-9bb4-4b18e5665afa',
+    id: 'offline-entry-2',
     section: 'experience',
     locale: 'en',
     company: 'Rupyz Fintech Private Limited',
@@ -103,7 +106,7 @@ const SEED_CONTENT_ENTRIES = [
     created_at: "2026-05-02T09:58:39.754812+00:00"
   },
   {
-    id: '11f0bd22-eb1c-49ab-be62-c1da53b41cd3',
+    id: 'offline-entry-3',
     section: 'experience',
     locale: 'en',
     company: 'Techahead Software Private Limited',
@@ -115,19 +118,19 @@ const SEED_CONTENT_ENTRIES = [
     created_at: "2026-05-02T09:58:39.754812+00:00"
   },
   {
-    id: '2aeb68f4-64a6-43c5-b6db-14b880307dfe',
+    id: 'offline-entry-4',
     section: 'experience',
     locale: 'en',
     company: 'CEDCOSS Technologies Private Limited',
     position: 'Android Developer',
     duration: 'Aug 2020 - Apr 2023',
-    responsibilities: 'Led Android development using MVVM, Room, Firebase, Dagger/Hilt, and Jetpack.\nIntegrated payment SDKs, search capabilities, and third-party services.\nReduced crash rates by 80% through optimization and debugging.\nMentored junior developers and contributed to architectural decisions.',
+    responsibilities: 'Led Android development using MVVM, Room, Firebase, Dagger/Hilt, and Jetpack.\nIntegrated payment SDKs, search capabilities, and third-party services.\nImproved application stability through debugging and optimization.\nMentored junior developers and contributed to architectural decisions.',
     approved: true,
     order: 2,
     created_at: "2026-05-02T09:58:39.754812+00:00"
   },
   {
-    id: 'af46e6b9-5f07-4ca4-8f93-ebeef7092628',
+    id: 'offline-entry-5',
     section: 'experience',
     locale: 'en',
     company: 'Coding Brains',
@@ -139,7 +142,7 @@ const SEED_CONTENT_ENTRIES = [
     created_at: "2026-05-02T09:58:39.754812+00:00"
   },
   {
-    id: 'ef3cf250-0d85-4ab5-9ca6-f573abe34227',
+    id: 'offline-entry-6',
     section: 'education',
     locale: 'en',
     degree: 'B.Tech/B.E.',
@@ -151,7 +154,7 @@ const SEED_CONTENT_ENTRIES = [
     created_at: "2026-05-02T09:58:39.754812+00:00"
   },
   {
-    id: 'e84c433c-7fb7-43b7-91f7-4c01c5c68204',
+    id: 'offline-entry-7',
     section: 'education',
     locale: 'en',
     degree: '12th',
@@ -163,7 +166,7 @@ const SEED_CONTENT_ENTRIES = [
     created_at: "2026-05-02T09:58:39.754812+00:00"
   },
   {
-    id: '5a7ade4c-9b88-4b9d-9b31-7db80d006f0f',
+    id: 'offline-entry-8',
     section: 'education',
     locale: 'en',
     degree: '10th',
@@ -175,389 +178,101 @@ const SEED_CONTENT_ENTRIES = [
     created_at: "2026-05-02T09:58:39.754812+00:00"
   },
   {
-    id: '2cab69af-7dda-4d96-b884-d36fc829f1c6',
+    // Static public fallback only; this identifier is intentionally not a remote row ID.
+    id: 'offline-rupyz', section: 'project', locale: 'en', project_name: 'Rupyz',
+    project_description: 'Mobile ordering and field-sales application.',
+    project_url: 'https://play.google.com/store/apps/details?id=com.app.rupyz',
+    project_icon: '/project-icons/rupyz.webp', project_tags: ['Android','Kotlin'], role: 'Lead Developer',
+    approved: true, order: -1,
+  },
+  {
+    id: 'offline-entry-9',
     section: 'project',
     locale: 'en',
     project_name: 'HappyMob',
-    project_description: 'A platform for business to register and search local business.',
+    project_description: "Business directory for discovering and registering local businesses.",
+    project_url: "https://play.google.com/store/apps/details?id=com.app.happy_mob",
+    project_icon: "/project-icons/happymob.webp",
     project_tags: ['Android','Kotlin'],
     approved: true,
     order: 0,
     created_at: "2026-05-02T09:58:39.754812+00:00"
   },
   {
-    id: 'c7c5d3c1-073a-4808-a215-1563e3524a5b',
+    id: 'offline-entry-10',
     section: 'project',
     locale: 'en',
     project_name: 'Kido Protect Parental Control',
-    project_description: 'Parental control application for screen monitoring and restrictions.',
-    project_url: '#',
+    project_description: "Parental control app for managing screen time and app usage.",
+    project_url: "https://play.google.com/store/apps/details?id=com.kidoprotect.app",
+    project_icon: "/project-icons/kido-protect.webp",
     project_tags: ['Kotlin','Jetpack','Firebase'],
     approved: true,
     order: 1,
     created_at: "2026-05-02T09:58:39.754812+00:00"
   },
   {
-    id: 'd1ca9f15-0544-46ec-bd2f-425e9cd1a9c3',
+    id: 'offline-entry-11',
     section: 'project',
     locale: 'en',
     project_name: 'DolledUp',
-    project_description: 'Social-commerce Android application integrating content and shopping.',
-    project_url: '#',
+    project_description: "Social shopping application connecting content and shopping.",
+    project_url: "https://play.google.com/store/apps/details?id=com.app.dolledup",
     project_tags: ['Kotlin','MVVM','Firebase','REST APIs'],
     approved: true,
     order: 2,
     created_at: "2026-05-02T09:58:39.754812+00:00"
   },
   {
-    id: 'f49d5a28-6099-4fa5-894f-9e30b79e52af',
+    id: 'offline-entry-12',
     section: 'project',
     locale: 'en',
     project_name: 'Magenative Shopify App',
-    project_description: 'Mobile commerce builder for Shopify stores.',
-    project_url: '#',
+    project_description: "Mobile commerce app builder for Shopify stores.",
+    project_url: "https://play.google.com/store/apps/details?id=com.magenative.app",
+    project_icon: "/project-icons/magenative-shopify.webp",
     project_tags: ['Java','Kotlin','APIs','Push Notifications'],
     approved: true,
     order: 3,
     created_at: "2026-05-02T09:58:39.754812+00:00"
   },
   {
-    id: 'dac6c67f-4455-40f2-8007-c15f9653319b',
+    id: 'offline-entry-13',
     section: 'project',
     locale: 'en',
-    project_name: 'Magenative Woocommerce App',
-    project_description: 'Sophisticated native Android solution for WooCommerce with dynamic experience. Seamlessly synchronizes products and categories.',
+    project_name: 'WooCommerce mobile development',
+    project_description: 'Commerce application development. Public project link not verified.',
     project_url: '#',
-    project_tags: ['Java','Kotlin','WooCommerce API'],
+    project_tags: [],
     approved: true,
     order: 4,
     created_at: "2026-05-02T09:58:39.754812+00:00"
   },
   {
-    id: '6d2c20d4-2e25-461c-991d-373a43fb4d6b',
+    id: 'offline-entry-14',
     section: 'project',
     locale: 'en',
     project_name: 'Classical Archive',
-    project_description: 'Premier platform for classical music enthusiasts worldwide. Curated collection, seamless streaming.',
-    project_url: '#',
+    project_description: "Android classical music streaming application with a catalog of recorded works and playback.",
+    project_url: "https://play.google.com/store/apps/details?id=com.classicalarchives",
+    project_icon: "/project-icons/classical-archives.webp",
     project_tags: ['Android','Streaming'],
     approved: true,
     order: 5,
     created_at: "2026-05-02T09:58:39.754812+00:00"
   },
   {
-    id: 'c8af6a1e-540b-47a4-b301-2ca98738349e',
+    id: 'offline-entry-15',
     section: 'project',
     locale: 'en',
-    project_name: 'ERP base Attendance system',
-    project_description: 'Freelancing project for third party to be introduced to government.',
-    project_tags: ['Android','ERP'],
+    project_name: 'Government software',
+    project_description: "Not publicly available.",
+    project_tags: [],
     approved: true,
     order: 6,
     created_at: "2026-05-02T09:58:39.754812+00:00"
   }
 ];
-
-class MockSupabaseQueryBuilder {
-  constructor(tableName, client) {
-    this.tableName = tableName;
-    this.client = client;
-    this.filters = [];
-    this.mutationType = 'select'; // select, insert, update, delete, upsert
-    this.payload = null;
-    this.orderConfig = [];
-    this.isSingle = false;
-  }
-
-  select(columns = '*') {
-    this.mutationType = 'select';
-    return this;
-  }
-
-  insert(payload) {
-    this.mutationType = 'insert';
-    this.payload = payload;
-    return this;
-  }
-
-  update(payload) {
-    this.mutationType = 'update';
-    this.payload = payload;
-    return this;
-  }
-
-  delete() {
-    this.mutationType = 'delete';
-    return this;
-  }
-
-  upsert(payload) {
-    this.mutationType = 'upsert';
-    this.payload = payload;
-    return this;
-  }
-
-  eq(column, value) {
-    this.filters.push({ type: 'eq', column, value });
-    return this;
-  }
-
-  neq(column, value) {
-    this.filters.push({ type: 'neq', column, value });
-    return this;
-  }
-
-  is(column, value) {
-    this.filters.push({ type: 'is', column, value });
-    return this;
-  }
-
-  order(column, options = {}) {
-    this.orderConfig.push({ column, ascending: options.ascending !== false });
-    return this;
-  }
-
-  single() {
-    this.isSingle = true;
-    return this;
-  }
-
-  async execute() {
-    let tableData = this.client.getTableData(this.tableName);
-
-    if (this.mutationType === 'select') {
-      let data = [...tableData];
-      for (const filter of this.filters) {
-        if (filter.type === 'eq') {
-          data = data.filter(row => row[filter.column] === filter.value);
-        } else if (filter.type === 'neq') {
-          data = data.filter(row => row[filter.column] !== filter.value);
-        } else if (filter.type === 'is') {
-          if (filter.value === null) {
-            data = data.filter(row => row[filter.column] === null || row[filter.column] === undefined);
-          } else {
-            data = data.filter(row => row[filter.column] === filter.value);
-          }
-        }
-      }
-
-      // Apply ordering
-      if (this.orderConfig.length > 0) {
-        data.sort((a, b) => {
-          for (const ord of this.orderConfig) {
-            const { column, ascending } = ord;
-            let valA = a[column];
-            let valB = b[column];
-            if (valA === null || valA === undefined) return ascending ? -1 : 1;
-            if (valB === null || valB === undefined) return ascending ? 1 : -1;
-            if (valA < valB) return ascending ? -1 : 1;
-            if (valA > valB) return ascending ? 1 : -1;
-          }
-          return 0;
-        });
-      }
-
-      if (this.isSingle) {
-        return { data: data[0] || null, error: null };
-      }
-      return { data, error: null };
-    }
-
-    if (this.mutationType === 'insert') {
-      const payloads = Array.isArray(this.payload) ? this.payload : [this.payload];
-      const inserted = [];
-      for (const p of payloads) {
-        const newRow = { 
-          id: p.id || (typeof tableData[0]?.id === 'number' ? (Math.max(...tableData.map(r => r.id), 0) + 1) : crypto.randomUUID()), 
-          created_at: new Date().toISOString(), 
-          updated_at: new Date().toISOString(),
-          ...p 
-        };
-        tableData.push(newRow);
-        inserted.push(newRow);
-      }
-      this.client.setTableData(this.tableName, tableData);
-      return { data: Array.isArray(this.payload) ? inserted : inserted[0], error: null };
-    }
-
-    if (this.mutationType === 'update') {
-      let indicesToUpdate = [];
-      for (let i = 0; i < tableData.length; i++) {
-        let match = true;
-        for (const filter of this.filters) {
-          if (filter.type === 'eq') {
-            if (tableData[i][filter.column] !== filter.value) match = false;
-          } else if (filter.type === 'neq') {
-            if (tableData[i][filter.column] === filter.value) match = false;
-          } else if (filter.type === 'is') {
-            if (filter.value === null) {
-              if (tableData[i][filter.column] !== null && tableData[i][filter.column] !== undefined) match = false;
-            } else {
-              if (tableData[i][filter.column] !== filter.value) match = false;
-            }
-          }
-        }
-        if (match) indicesToUpdate.push(i);
-      }
-
-      const updated = [];
-      for (const idx of indicesToUpdate) {
-        tableData[idx] = {
-          ...tableData[idx],
-          ...this.payload,
-          updated_at: new Date().toISOString()
-        };
-        updated.push(tableData[idx]);
-      }
-      this.client.setTableData(this.tableName, tableData);
-      return { data: updated, error: null };
-    }
-
-    if (this.mutationType === 'delete') {
-      let remainingData = [];
-      let deletedRows = [];
-      for (let i = 0; i < tableData.length; i++) {
-        let match = true;
-        for (const filter of this.filters) {
-          if (filter.type === 'eq') {
-            if (tableData[i][filter.column] !== filter.value) match = false;
-          } else if (filter.type === 'neq') {
-            if (tableData[i][filter.column] === filter.value) match = false;
-          } else if (filter.type === 'is') {
-            if (filter.value === null) {
-              if (tableData[i][filter.column] !== null && tableData[i][filter.column] !== undefined) match = false;
-            } else {
-              if (tableData[i][filter.column] !== filter.value) match = false;
-            }
-          }
-        }
-        if (match) {
-          deletedRows.push(tableData[i]);
-        } else {
-          remainingData.push(tableData[i]);
-        }
-      }
-      this.client.setTableData(this.tableName, remainingData);
-      return { data: deletedRows, error: null };
-    }
-
-    if (this.mutationType === 'upsert') {
-      const payloads = Array.isArray(this.payload) ? this.payload : [this.payload];
-      const upserted = [];
-      for (const p of payloads) {
-        const existingIdx = tableData.findIndex(row => row.id !== undefined && row.id === p.id);
-        if (existingIdx !== -1) {
-          tableData[existingIdx] = {
-            ...tableData[existingIdx],
-            ...p,
-            updated_at: new Date().toISOString()
-          };
-          upserted.push(tableData[existingIdx]);
-        } else {
-          const newRow = {
-            id: p.id !== undefined ? p.id : (typeof tableData[0]?.id === 'number' ? (Math.max(...tableData.map(r => r.id), 0) + 1) : crypto.randomUUID()),
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-            ...p
-          };
-          tableData.push(newRow);
-          upserted.push(newRow);
-        }
-      }
-      this.client.setTableData(this.tableName, tableData);
-      return { data: Array.isArray(this.payload) ? upserted : upserted[0], error: null };
-    }
-
-    return { data: null, error: new Error('Invalid query state') };
-  }
-
-  then(onfulfilled, onrejected) {
-    return this.execute().then(onfulfilled, onrejected);
-  }
-}
-
-class MockSupabaseAuth {
-  constructor(client) {
-    this.client = client;
-    this.listeners = new Set();
-  }
-
-  async getSession() {
-    const sessionToken = localStorage.getItem('adminToken');
-    if (sessionToken === 'mock-token-xyz') {
-      return {
-        data: {
-          session: {
-            access_token: 'mock-token-xyz',
-            user: { email: 'rvrai1998@gmail.com', id: 'e518468b-dd35-4d33-8795-1d4bdae886f0' }
-          }
-        },
-        error: null
-      };
-    }
-    return { data: { session: null }, error: null };
-  }
-
-  onAuthStateChange(callback) {
-    this.listeners.add(callback);
-    
-    // Trigger immediately with current state
-    const sessionToken = localStorage.getItem('adminToken');
-    let session = null;
-    if (sessionToken === 'mock-token-xyz') {
-      session = {
-        access_token: 'mock-token-xyz',
-        user: { email: 'rvrai1998@gmail.com', id: 'e518468b-dd35-4d33-8795-1d4bdae886f0' }
-      };
-    }
-    
-    // Execute on next tick to avoid React state updates during render
-    setTimeout(() => {
-      callback('INITIAL_SESSION', session);
-    }, 0);
-
-    return {
-      data: {
-        subscription: {
-          unsubscribe: () => {
-            this.listeners.delete(callback);
-          }
-        }
-      }
-    };
-  }
-
-  async signInWithPassword({ email, password }) {
-    if (email === 'rvrai1998@gmail.com' && password === 'admin123') {
-      const session = {
-        access_token: 'mock-token-xyz',
-        user: { email, id: 'e518468b-dd35-4d33-8795-1d4bdae886f0' }
-      };
-      localStorage.setItem('adminToken', 'mock-token-xyz');
-      
-      for (const listener of this.listeners) {
-        listener('SIGNED_IN', session);
-      }
-
-      return {
-        data: { session, user: session.user },
-        error: null
-      };
-    }
-    return { 
-      data: { session: null, user: null }, 
-      error: new Error('Invalid email or password. Use rvrai1998@gmail.com / admin123 for local mock admin access.') 
-    };
-  }
-
-  async signOut() {
-    localStorage.removeItem('adminToken');
-    for (const listener of this.listeners) {
-      listener('SIGNED_OUT', null);
-    }
-    return { error: null };
-  }
-}
 
 const SEED_ABOUT_CONFIG = [{
   id: 1,
@@ -575,43 +290,25 @@ const SEED_ABOUT_CONFIG = [{
   updated_at: '2026-05-02T10:23:08.376732+00:00'
 }];
 
-class MockSupabaseClient {
+class ReadOnlyPreviewClient {
   constructor() {
-    this.auth = new MockSupabaseAuth(this);
-    this.initializeTables();
+    this.auth = createReadOnlyPreviewAuth();
+    // Public, read-only preview content only. Avoid synchronous localStorage
+    // writes/JSON parse during startup and never simulate an admin session.
+    this.tables = Object.freeze({
+      sections: SEED_SECTIONS, skills: SEED_SKILLS, social_links: SEED_SOCIAL_LINKS,
+      hero_config: SEED_HERO_CONFIG, hero_slider_titles: SEED_HERO_SLIDER_TITLES,
+      hero_bubbles: SEED_HERO_BUBBLES, content_entries: SEED_CONTENT_ENTRIES,
+      certificates: [], about_config: SEED_ABOUT_CONFIG,
+    });
   }
-
-  initializeTables() {
-    const isSeeded = localStorage.getItem('mock_supabase_seeded');
-    if (!isSeeded) {
-      localStorage.setItem('mock_tbl_sections', JSON.stringify(SEED_SECTIONS));
-      localStorage.setItem('mock_tbl_skills', JSON.stringify(SEED_SKILLS));
-      localStorage.setItem('mock_tbl_social_links', JSON.stringify(SEED_SOCIAL_LINKS));
-      localStorage.setItem('mock_tbl_hero_config', JSON.stringify(SEED_HERO_CONFIG));
-      localStorage.setItem('mock_tbl_hero_slider_titles', JSON.stringify(SEED_HERO_SLIDER_TITLES));
-      localStorage.setItem('mock_tbl_hero_bubbles', JSON.stringify(SEED_HERO_BUBBLES));
-      localStorage.setItem('mock_tbl_content_entries', JSON.stringify(SEED_CONTENT_ENTRIES));
-      localStorage.setItem('mock_tbl_certificates', JSON.stringify([]));
-      localStorage.setItem('mock_tbl_about_config', JSON.stringify(SEED_ABOUT_CONFIG));
-      localStorage.setItem('mock_supabase_seeded', 'true');
-    }
-  }
-
-  getTableData(tableName) {
-    const data = localStorage.getItem(`mock_tbl_${tableName}`);
-    return data ? JSON.parse(data) : [];
-  }
-
-  setTableData(tableName, data) {
-    localStorage.setItem(`mock_tbl_${tableName}`, JSON.stringify(data));
-  }
-
-  from(tableName) {
-    return new MockSupabaseQueryBuilder(tableName, this);
-  }
+  getTableData(tableName) { return this.tables[tableName] || []; }
+  from(tableName) { return new ReadOnlyPreviewQueryBuilder(tableName, this); }
 }
 
-// Enable local mock if VITE_USE_LOCAL_MOCK env variable is true or if using the dead default Supabase URL
-const useLocalMock = import.meta.env.VITE_USE_LOCAL_MOCK === 'true' || supabaseUrl.includes('erapzxkcacxzhbzwifhl.supabase.co');
-
-export const supabase = useLocalMock ? new MockSupabaseClient() : createClient(supabaseUrl, supabaseAnonKey);
+// Only public browser credentials can be supplied to a real provider. Invalid,
+// absent or intentionally disconnected configuration stays anonymous/read-only.
+export const supabase = selectBackendClient({
+  url: supabaseUrl, key: supabaseAnonKey,
+  readOnly: import.meta.env.VITE_USE_LOCAL_MOCK === 'true',
+}, { createReal: createClient, createPreview: () => new ReadOnlyPreviewClient() });

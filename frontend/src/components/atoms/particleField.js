@@ -19,6 +19,12 @@ export function particleCount(width, height) {
   return Math.min(width < 768 ? 5600 : 8600, Math.max(250, Math.floor(width * height / (width < 768 ? 73 : 145))));
 }
 
+/** Budget moving frames only; the settled portrait retains all original points. */
+export function particleMotionBudget(width,lowPower=false) {
+  if(width<768)return lowPower?{samples:360,fps:18,duration:950}:{samples:600,fps:24,duration:1100};
+  return lowPower?{samples:1000,fps:20,duration:1000}:{samples:2000,fps:24,duration:1150};
+}
+
 export function easeOutCubic(t) {
   return 1 - Math.pow(1 - clamp(t, 0, 1), 3);
 }
@@ -95,4 +101,17 @@ export function particleTargets({width,height,variant='hero',count=particleCount
     result.push({x,y,radius:.45+rng()*.8,alpha:.06+rng()*(isHero?.20:.16)});
   }
   return result;
+}
+
+/** Four packed unsigned 16-bit values retain all original points and
+ * subpixel precision (maximum rounding error 0.5/65535). */
+export function decodePortrait(packed) {
+  if(packed?.encoding!=='u16le-xy-dark-light')return packed;
+  const bytes=Uint8Array.from(atob(packed.data),c=>c.charCodeAt(0));
+  if(bytes.length!==packed.count*8)return null;
+  const v=new DataView(bytes.buffer);
+  const points=Array.from({length:packed.count},(_,i)=>{
+    const n=i*8;return {x:v.getUint16(n,true)/65535,y:v.getUint16(n+2,true)/65535,weight:v.getUint16(n+4,true)/65535,lightWeight:v.getUint16(n+6,true)/65535};
+  });
+  return {aspect:packed.aspect,points};
 }

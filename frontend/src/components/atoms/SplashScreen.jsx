@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
+import {afterRenderedFrame} from './pageReady.mjs';
 import './SplashScreen.css';
 
 /** The opening IS the page: no blocking overlay, duplicate hero, or temporary loading text.
  * Existing content remains in-flow throughout; motion only affects visual transforms.
  */
-export default function SplashScreen({children}) {
+export default function SplashScreen({children,onReady,pageReady=false}) {
   const [assembling,setAssembling]=useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   useEffect(() => {
     if(!assembling) return;
@@ -20,5 +21,6 @@ export default function SplashScreen({children}) {
       window.removeEventListener('wheel',finish);
     };
   },[assembling]);
-  return <div className={`portfolio-shell ${assembling?'opening-assembly':''}`} data-opening={assembling?'assembling':'ready'}>{children}</div>;
+  useEffect(()=>{if(assembling)return;return afterRenderedFrame(()=>{try{performance.mark('portfolio-page-rendered');}catch{}onReady?.();},{fontsReady:document.fonts?.ready||Promise.resolve()});},[assembling,onReady]);
+  return <div className={`portfolio-shell ${assembling?'opening-assembly':''}`} data-opening={assembling?'assembling':'ready'} data-particle-ui-ready={String(pageReady)}>{children}</div>;
 }

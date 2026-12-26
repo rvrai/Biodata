@@ -3,36 +3,38 @@
  * All content, section order, and visibility remain supplied by the portfolio.
  */
 .portfolio-shell {
-  --bg-primary: #111315;
-  --tactile-panel: #222529;
-  --tactile-tile: #292d32;
-  --tactile-edge: #34383d;
+  --bg-primary: #22262e;
+  --tactile-panel: #242932;
+  --tactile-tile: #272c33;
+  --tactile-edge: #3b4149;
   --tactile-shadow: 9px 13px 25px #050608bb,-6px -6px 19px #2c303353,inset 1px 1px 1px #ffffff1c,inset -1px -1px 1px #0000006b;
   --tactile-small: 4px 6px 10px #050608aa,-3px -3px 7px #31353a66,inset 1px 1px 1px #ffffff21;
   --tactile-press: inset 3px 4px 6px #050608b0,inset -2px -2px 5px #34383d80;
-  --glass-bg:#1d2023;
-  --glass-border:#35393c;
+  --glass-bg:#22262c;
+  --glass-border:#42474e;
   --text-primary:#f5f7f8;
   --text-secondary:#bcc3ca;
   --accent-primary:#c6d5e1;
   --accent-secondary:#c6d5e1;
   --accent-saffron:#c6ced6;
+  --tactile-highlight:#ff624c;--tactile-highlight-text:#ff8a77;--tactile-highlight-ink:#1f1716;
 }
 body.light-theme .portfolio-shell {
-  --bg-primary:#e8e9e9;
-  --tactile-panel:#f4f4f4;
-  --tactile-tile:#f7f7f7;
-  --tactile-edge:#fafaf9;
+  --bg-primary:#e2e7e4;
+  --tactile-panel:#e8edea;
+  --tactile-tile:#e9eeeb;
+  --tactile-edge:#f4f7f5;
   --tactile-shadow:10px 14px 24px #8b8e914f,-7px -7px 19px #ffffffd9,inset 1px 1px 2px #ffffffed,inset -1px -1px 1px #b2b5b81c;
   --tactile-small:4px 6px 10px #999da34b,-3px -3px 8px #ffffffde,inset 1px 1px 1px #ffffffdb;
   --tactile-press:inset 3px 4px 7px #a0a4a83d,inset -2px -2px 6px #ffffffd9;
-  --glass-bg:#efefee;
-  --glass-border:#d2d5d5;
-  --text-primary:#263044;
-  --text-secondary:#495463;
-  --accent-primary:#405568;
-  --accent-secondary:#405568;
+  --glass-bg:#e6ebe8;
+  --glass-border:#c9d1cc;
+  --text-primary:#27312e;
+  --text-secondary:#45534d;
+  --accent-primary:#344a43;
+  --accent-secondary:#344a43;
   --accent-saffron:#475568;
+  --tactile-highlight:#ff624c;--tactile-highlight-text:#9f2e23;--tactile-highlight-ink:#211715;
 }
 
 /* The portrait and name stay unframed: no panel, plaque, gradient or
@@ -100,13 +102,15 @@ body.light-theme .portfolio-shell {
 }
 .portfolio-shell #main .glass.hover-lift:hover {box-shadow:var(--tactile-small)!important;}
 .portfolio-shell #main .glass a:focus-visible,.portfolio-shell .nav-tile:focus-visible {outline:2px solid var(--accent-primary);outline-offset:3px;}
-.portfolio-shell #hero .hero-pagination > div {
-  background:var(--glass-border)!important;
-  box-shadow:var(--tactile-press);
+.portfolio-shell #hero .hero-pagination > button {
+  background:transparent!important;box-shadow:none;position:relative;min-width:24px;
 }
-.portfolio-shell #hero .hero-pagination > div[style*="24px"] {background:var(--accent-primary)!important;box-shadow:var(--tactile-small);}
+.portfolio-shell #hero .hero-pagination > button::before {
+  content:""; position:absolute;top:9px;left:9px;right:9px;height:6px;background:var(--glass-border);border-radius:3px;
+}
+.portfolio-shell #hero .hero-pagination > button[aria-pressed=true]::before {left:0;right:0;background:var(--accent-primary);box-shadow:var(--tactile-small);}
 .portfolio-shell #hero .bg-ring {opacity:.15!important;}
-.portfolio-shell #hero .hero-title-slider > span {background:none!important;color:var(--text-primary)!important;-webkit-text-fill-color:var(--text-primary)!important;}
+.portfolio-shell #hero .hero-title-slider > span:not(.portfolio-sr-only) {background:none!important;color:var(--text-primary)!important;-webkit-text-fill-color:var(--text-primary)!important;}
 .portfolio-shell #about .glass [style*="background-clip"] {background:none!important;color:var(--text-primary)!important;-webkit-text-fill-color:var(--text-primary)!important;}
 .portfolio-shell #contact :is(input:not([type=checkbox]),textarea) {
   color:var(--text-primary)!important;
@@ -116,10 +120,7 @@ body.light-theme .portfolio-shell {
 }
 .portfolio-shell #contact ::placeholder {color:var(--text-secondary);opacity:.85;}
 .portfolio-shell footer {background:var(--tactile-panel)!important;box-shadow:inset 0 1px 0 var(--tactile-edge);}
-body.light-theme .portfolio-shell .project-device {
-  --text-primary:#f5f7f8;--text-secondary:#c6ced7;--glass-border:#536174;
-  --accent-primary:#d7e1e9;--accent-secondary:#d7e1e9;
-}
+
 .portfolio-shell .project-device {max-width:calc(100% - 20px);}
 @media (max-width:1100px) {
   .portfolio-shell .nav-links {display:none;}
@@ -147,3 +148,111 @@ body:has(.portfolio-shell) .portfolio-cursor-dot {background-color:#8f9aa6!impor
 @media (hover:none) and (pointer:coarse) {
   body:has(.portfolio-shell) :is(.portfolio-cursor-ring,.portfolio-cursor-dot) {display:none;}
 }
+
+.portfolio-shell #contact :is(.contact-social-heading,.contact-social-link,.contact-social-link span) {color:var(--text-primary)!important;opacity:1;}
+
+.portfolio-sr-only {position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;}
+/* Browser skips paint/layout for distant sections, but keeps their semantic
+   content and find-in-page navigation. Normal content becomes visible on scroll. */
+@supports (content-visibility:auto) {
+  .portfolio-shell #main > section:not(#hero) {content-visibility:auto;contain-intrinsic-size:auto 820px;}
+}
+
+@media(prefers-reduced-motion:no-preference){
+  .portfolio-shell #main > section[data-entered=true]:not(#hero) > div {animation:section-settle .35s ease-out both;}
+  @keyframes section-settle {from {transform:translateY(12px)} to {transform:none}}
+}
+@media(prefers-reduced-motion:no-preference){
+  .portfolio-title-enter {animation:portfolio-title-enter .35s ease-out both;}
+  .portfolio-project-enter {animation:portfolio-project-enter .28s ease-out both;}
+  .portfolio-modal-enter {animation:portfolio-modal-enter .22s ease-out both;}
+  .portfolio-modal-panel-enter {animation:portfolio-modal-panel-enter .24s ease-out both;}
+  @keyframes portfolio-title-enter {from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes portfolio-project-enter {from{transform:translateX(16px);opacity:.75}to{transform:none;opacity:1}}
+  @keyframes portfolio-modal-enter {from{opacity:0}to{opacity:1}}
+  @keyframes portfolio-modal-panel-enter {from{transform:scale(.93)}to{transform:none}}
+}
+
+/* Premium motion is interaction-led, not a perpetual effect. Actual old and
+   new page snapshots are composited only when the visitor requests a theme. */
+html[data-ink-transition]::view-transition-old(root),
+html[data-ink-transition]::view-transition-new(root) {animation:none;mix-blend-mode:normal;}
+html[data-ink-transition]::view-transition-old(root){z-index:1;}
+html[data-ink-transition]::view-transition-new(root){z-index:2;animation:portfolio-ink .82s cubic-bezier(.32,.06,.24,1) both;}
+@keyframes portfolio-ink {
+  0% {clip-path:var(--ink-0);}
+  29% {clip-path:var(--ink-1);}
+  59% {clip-path:var(--ink-2);}
+  100% {clip-path:var(--ink-3);}
+}
+.portfolio-pointer-trail[hidden]{display:none!important;}
+.portfolio-pointer-trail {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99;}
+.portfolio-shell .nav-tile[aria-current=location] {color:var(--tactile-highlight-text);box-shadow:var(--tactile-press);}
+.portfolio-shell .nav-tile[aria-current=location]::after {content:"";width:5px;height:5px;border-radius:50%;background:var(--tactile-highlight);}
+.portfolio-shell .nav-tile:focus-visible {outline-offset:4px;}
+.portfolio-shell .project-device button {transition:transform .2s ease,opacity .2s ease;}
+.portfolio-shell .project-device button:active {transform:scale(.97);}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .portfolio-shell .project-device button:hover {transform:translateY(-3px);}
+  .portfolio-shell .project-device img {transition:transform .26s ease;}
+  .portfolio-shell .project-device button:hover img {transform:scale(1.08);}
+}
+@media(prefers-reduced-motion:no-preference){
+  .portfolio-shell #main > section[data-entered=true]:not(#hero) > div {animation:premium-section-settle .45s cubic-bezier(.22,1,.36,1) both;}
+  .portfolio-shell #main > section[data-entered=true]:not(#hero) > h2 {animation:premium-heading .4s cubic-bezier(.22,1,.36,1) both;}
+  .portfolio-page-enter > div {animation:premium-heading .32s ease-out both;}
+  .portfolio-shell .project-media-detail {animation:portfolio-media-in .28s ease-out both;}
+  @keyframes premium-section-settle {from{transform:translateY(23px);opacity:.88}to{transform:none;opacity:1}}
+  @keyframes premium-heading {from{transform:translateY(14px);opacity:.78}to{transform:none;opacity:1}}
+  @keyframes portfolio-media-in {from{transform:translateX(20px) scale(.98);opacity:.72}to{transform:none;opacity:1}}
+}
+@supports(animation-timeline:view()){
+  @media(prefers-reduced-motion:no-preference) and (pointer:fine){
+    .portfolio-shell #hero .hero-actual-content {animation:hero-shallow-parallax linear both;animation-timeline:view();animation-range:exit 10% exit 75%;}
+    @keyframes hero-shallow-parallax {from {translate:0 0} to {translate:0 26px}}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .portfolio-pointer-trail{display:none;}
+  .portfolio-shell .project-device button,.portfolio-shell .project-device img{transition:none;}
+}
+
+/* A physical, neutral phone chassis; no animated reflection or 3D rendering. */
+.portfolio-shell .project-hardware{position:relative;width:min(370px,100%);max-width:100%;padding:5px;border:1px solid #70747b;border-radius:46px;background:#35383c;box-shadow:0 24px 48px #0005,0 5px 12px #0004,inset 0 1px 1px #ffffff44,inset 0 -1px 2px #0009;}
+.portfolio-shell .project-hardware::before,.portfolio-shell .project-hardware::after{content:"";position:absolute;width:3px;background:#777c83;border-radius:2px;box-shadow:0 1px 1px #0007;pointer-events:none;}
+.portfolio-shell .project-hardware::before{left:-3px;top:110px;height:67px;}.portfolio-shell .project-hardware::after{right:-3px;top:145px;height:43px;}
+.portfolio-shell .project-device{position:relative;width:100%;max-width:none;height:742px;min-height:610px;border:3px solid #101113;border-radius:40px;background:#171a1e;overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff14!important;display:flex;flex-direction:column;}
+.portfolio-shell .project-camera{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:19px;height:19px;background:#0c0e11;border:1px solid #2c3037;border-radius:50%;display:grid;place-items:center;z-index:2;pointer-events:none;}
+.portfolio-shell .project-camera span{width:6px;height:6px;border:1px solid #323944;border-radius:50%;background:#111923;box-shadow:inset 1px 1px 0 #76828a66;}
+.portfolio-shell .project-statusbar{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:9px 19px 5px;color:#f6f7f8;font-size:.72rem;font-weight:700;}
+.portfolio-shell .project-status-icons{display:flex;align-items:center;gap:3px;}.portfolio-shell .project-screen-content{position:relative;flex:1;min-height:0;padding:10px 17px 14px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;}
+.portfolio-shell .project-search{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#24282e;color:#c6ced7;border:1px solid #363b43;border-radius:14px;margin-bottom:16px;}
+.portfolio-shell .project-search input{width:100%;min-width:0;background:transparent;border:0;color:#f6f7f8;font:inherit;font-size:.85rem;outline:none;}.portfolio-shell .project-search:focus-within{outline:2px solid #e0e6eb;outline-offset:2px;}.portfolio-shell .project-search input::placeholder{color:#c6ced7;}
+.portfolio-shell .project-featured{display:flex;width:100%;text-align:left;align-items:center;gap:12px;padding:14px;border:1px solid #3b4149;background:#282d34;color:#f6f7f8;border-radius:18px;margin-bottom:22px;font:inherit;}
+.portfolio-shell .project-featured-icon{display:grid;place-items:center;flex:0 0 45px;height:45px;border-radius:13px;background:#414852;border:1px solid #646d78;color:#fff;}
+.portfolio-shell .project-featured small,.portfolio-shell .project-featured strong,.portfolio-shell .project-featured > span > span{display:block;}.portfolio-shell .project-featured small{font-size:.65rem;color:#c6ced7;letter-spacing:.05em;text-transform:uppercase;}.portfolio-shell .project-featured strong{font-size:.94rem;margin:4px 0;}.portfolio-shell .project-featured > span > span{font-size:.73rem;color:#c6ced7;}.portfolio-shell .project-empty{color:#dce2e8;font-size:.86rem;}
+.portfolio-shell .project-dock{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:7px 8px;background:#23272d;border:1px solid #3b4046;border-radius:23px;margin:0 11px 6px;flex:none;}
+.portfolio-shell .project-dock button{min-width:0;display:grid;justify-items:center;gap:4px;color:#d2d6dc;background:transparent;border:0;border-radius:15px;padding:7px 1px;font:inherit;font-size:.59rem;cursor:pointer;}.portfolio-shell .project-dock button[aria-pressed=true]{background:#d9e0e5;color:#14181b;}.portfolio-shell .project-dock button:focus-visible,.portfolio-shell .project-device button:focus-visible{outline:2px solid #e0e6eb;outline-offset:2px;}
+.portfolio-shell .project-home-indicator{height:4px;width:82px;background:#afb5be;border-radius:8px;margin:6px auto 8px;flex:none;}
+@media(max-width:420px){.portfolio-shell .project-hardware{border-radius:37px;width:100%;}.portfolio-shell .project-device{border-radius:31px;height:680px;}.portfolio-shell .project-screen-content{padding-inline:12px;}.portfolio-shell .project-statusbar{padding-inline:15px;}.portfolio-shell .project-dock{margin-inline:8px;}.portfolio-shell .project-dock button{font-size:.54rem;}}
+
+.portfolio-shell .project-featured-icon img{width:100%;height:100%;object-fit:contain;border-radius:12px;}
+
+/* Restrained coral accent, monochrome depth in both themes. */
+.portfolio-shell .nav-tile[aria-current=location] svg,.portfolio-shell .nav-theme[aria-pressed=true] svg,.portfolio-shell .nav-tile:hover svg{color:var(--tactile-highlight-text);}
+.portfolio-shell #hero .hero-pagination > button[aria-pressed=true]::before{background:var(--tactile-highlight);}
+.portfolio-shell #contact button[type=submit],.portfolio-shell .project-device .project-cta{background:var(--tactile-highlight)!important;color:var(--tactile-highlight-ink)!important;box-shadow:0 3px 7px #0003,inset 0 1px 0 #ffffff44;}
+.portfolio-shell .nav-tile:focus-visible,.portfolio-shell #contact button:focus-visible{outline:2px solid var(--tactile-highlight-text);outline-offset:3px;}
+.portfolio-shell .project-device{--text-primary:#f5f7f8;--text-secondary:#c7d0d6;--accent-primary:#ff8a77;--accent-saffron:#c7d0d6;--device-surface:#282d34;--device-inset:#20242a;--device-edge:#3b4149;--device-high:#353b44;--device-shadow:0 4px 10px #0003;--device-accent-soft:#ff624c22;background:#22272e;}
+body.light-theme .portfolio-shell .project-hardware{background:#c8cecb;border-color:#9fa9a3;box-shadow:0 22px 45px #52615a33,0 4px 9px #65756d2b,inset 0 1px 1px #fff,inset 0 -1px 2px #7d8a8355;}
+body.light-theme .portfolio-shell .project-device{--text-primary:#25312d;--text-secondary:#46554e;--accent-primary:#9f2e23;--accent-saffron:#53615b;--device-surface:#e9eeeb;--device-inset:#dce3de;--device-edge:#c1ccc5;--device-high:#d2ddd5;--device-shadow:0 4px 10px #52615a24,-2px -2px 5px #fff9;--device-accent-soft:#ff624c25;background:#e2e7e4;border-color:#5b6661;}
+.portfolio-shell .project-statusbar{color:var(--text-primary);}.portfolio-shell .project-search{background:var(--device-inset);color:var(--text-secondary);border-color:var(--device-edge);}.portfolio-shell .project-search input{color:var(--text-primary);}.portfolio-shell .project-search input::placeholder{color:var(--text-secondary);}.portfolio-shell .project-search:focus-within{outline-color:var(--tactile-highlight-text);}
+.portfolio-shell .project-featured{background:var(--device-surface);color:var(--text-primary);border-color:var(--device-edge);box-shadow:var(--device-shadow);}.portfolio-shell .project-featured-icon{background:var(--device-high);color:var(--text-primary);border-color:var(--device-edge);}.portfolio-shell .project-featured small,.portfolio-shell .project-featured > span > span,.portfolio-shell .project-empty{color:var(--text-secondary);}
+.portfolio-shell .project-dock{background:var(--device-surface);border-color:var(--device-edge);box-shadow:var(--device-shadow);}.portfolio-shell .project-dock button{color:var(--text-secondary);}.portfolio-shell .project-dock button[aria-pressed=true]{background:var(--tactile-highlight);color:var(--tactile-highlight-ink);box-shadow:inset 0 1px 0 #ffffff44,0 2px 4px #0003;}.portfolio-shell .project-dock button:focus-visible,.portfolio-shell .project-device button:focus-visible{outline-color:var(--tactile-highlight-text);}.portfolio-shell .project-home-indicator{background:var(--text-secondary);}
+
+/* Native directory remains readable and operable before the optional phone UI loads. */
+.portfolio-shell .project-directory details{margin-bottom:10px;padding:12px;border:1px solid var(--device-edge);border-radius:14px;background:var(--device-surface);color:var(--text-primary);}
+.portfolio-shell .project-directory summary{font-weight:700;cursor:pointer;}
+.portfolio-shell .project-directory p{font-size:.87rem;line-height:1.5;color:var(--text-secondary);margin:10px 0;}
+.portfolio-shell .project-directory a{font-size:.86rem;color:var(--accent-primary);text-decoration:underline;}
+.portfolio-shell .project-directory :is(summary,a):focus-visible{outline:2px solid var(--tactile-highlight-text);outline-offset:3px;}

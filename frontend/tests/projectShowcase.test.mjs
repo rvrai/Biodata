@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {normalizeProjects, canEnhanceShowcase, shouldLoadShowcase} from '../src/components/organisms/projectShowcase.mjs';
+test('normalizes both backend and static project fields without losing text or links',()=>{assert.deepEqual(normalizeProjects([{id:1,name:'Rupyz',description:'Field work',tech_stack:['Kotlin'],playstore_url:'https://example.com/a'}])[0],{id:1,name:'Rupyz',description:'Field work',tech_stack:['Kotlin'],playstore_url:'https://example.com/a',project_name:'Rupyz',project_description:'Field work',project_tags:['Kotlin'],project_url:'https://example.com/a'});});
+test('starts on actual visibility or intent, not offscreen initialization',()=>{assert.equal(shouldLoadShowcase(false,false,true),false);assert.equal(shouldLoadShowcase(true,false,true),true);assert.equal(shouldLoadShowcase(false,true,true),true);assert.equal(shouldLoadShowcase(false,false,false),false);});
+test('does not replace focused fallback or opened native details',()=>{assert.equal(canEnhanceShowcase(true,true,false),false);assert.equal(canEnhanceShowcase(true,false,true),false);assert.equal(canEnhanceShowcase(false,false,false),false);assert.equal(canEnhanceShowcase(true,false,false),true);});

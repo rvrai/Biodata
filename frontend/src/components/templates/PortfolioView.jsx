@@ -1,7 +1,7 @@
+import {useState,useCallback} from 'react';
 import { usePortfolio } from '../../context/PortfolioContext';
 import SplashScreen from '../atoms/SplashScreen';
 import GalaxyBackground from '../atoms/GalaxyBackground';
-import portraitData from '../../assets/raj-portrait-points.json';
 import Navbar from '../organisms/Navbar';
 import Hero from '../organisms/Hero';
 import Projects from '../organisms/Projects';
@@ -18,6 +18,8 @@ import './TactileTheme.css';
 
 const PortfolioView = () => {
   const { data, error } = usePortfolio();
+  const [pageReady,setPageReady]=useState(false);
+  const openingReady=useCallback(()=>setPageReady(true),[]);
   const sectionIds = (data?.sections || [])
     .filter((s) => s.is_visible && s.section_type !== 'footer')
     .map((s) => s.section_type);
@@ -26,10 +28,10 @@ const PortfolioView = () => {
   if (error) return <div style={{ height: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center', color: 'red', background: '#0a0a0a' }}>Error loading data: {error}</div>;
 
   return (
-    <SplashScreen>
-      {data?.site_config?.enable_particles && <GalaxyBackground variant={activeSection} portraitData={portraitData} />}
+    <SplashScreen onReady={openingReady} pageReady={pageReady}>
+      {data?.site_config?.enable_particles && <GalaxyBackground variant={activeSection} activate={pageReady} />}
       
-      {data?.sections && <Navbar profile={data.profile} sections={data.sections} />}
+      {data?.sections && <Navbar profile={data.profile} sections={data.sections} activeSection={activeSection} />}
       
       <main id="main">
         {data?.sections?.map(section => {

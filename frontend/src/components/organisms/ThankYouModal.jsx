@@ -1,28 +1,20 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 
 /**
  * Thank-you modal shown after the contact form is submitted.
  * @param {{ open: boolean, onClose: () => void }} props
  */
 const ThankYouModal = ({ open, onClose }) => (
-  <AnimatePresence>
+  <>
     {open && (
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+      <div className="portfolio-modal-enter"
         role="dialog"
         aria-modal="true"
         aria-label="Thank you"
         style={{ position: 'fixed', inset: 0, zIndex: 100001, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', backdropFilter: 'blur(6px)' }}
         onClick={onClose}
       >
-        <motion.div
-          initial={{ scale: 0.85, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0.9, opacity: 0 }}
-          transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+        <div className="portfolio-modal-panel-enter"
           onClick={(e) => e.stopPropagation()}
           style={{ maxWidth: '440px', width: '100%', borderRadius: '24px', padding: '2.5rem', textAlign: 'center', background: 'var(--bg-primary)', border: '1px solid var(--glass-border)' }}
         >
@@ -38,10 +30,10 @@ const ThankYouModal = ({ open, onClose }) => (
           >
             Close
           </button>
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
     )}
-  </AnimatePresence>
+  </>
 );
 
 export default ThankYouModal;

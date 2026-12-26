@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 
 const Experience = ({ experiences }) => {
   return (
@@ -25,12 +24,8 @@ const Experience = ({ experiences }) => {
         }} />
 
         {experiences?.map((exp, idx) => (
-          <motion.div 
+          <div
             key={exp.id}
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: idx * 0.1 }}
             style={{
               position: 'relative',
               paddingLeft: '80px',
@@ -82,7 +77,7 @@ const Experience = ({ experiences }) => {
                 </ul>
               )}
             </div>
-          </motion.div>
+          </div>
         ))}
       </div>
     </section>
