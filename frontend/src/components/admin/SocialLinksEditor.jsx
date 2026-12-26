@@ -1,33 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 
-const inputStyle = {
-  width: '100%',
-  padding: '12px 15px',
-  borderRadius: '10px',
-  background: 'rgba(255,255,255,0.05)',
-  border: '1px solid rgba(255,255,255,0.15)',
-  color: '#fff',
-  outline: 'none',
-  fontSize: '0.95rem',
-};
-
-const labelStyle = {
-  display: 'block',
-  marginBottom: '6px',
-  color: 'var(--text-secondary)',
-  fontSize: '0.85rem',
-  fontWeight: 500,
-};
-
-const btnStyle = {
-  padding: '8px 18px',
-  borderRadius: '8px',
-  border: 'none',
-  cursor: 'pointer',
-  fontWeight: 500,
-  fontSize: '0.85rem',
-};
+import { inputStyle, labelStyle, btnStyle } from './styles';
 
 const SocialLinksEditor = () => {
   const [items, setItems] = useState([]);
@@ -109,38 +83,38 @@ const SocialLinksEditor = () => {
           <h2 style={{ marginBottom: '0.3rem' }}>Site Settings</h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Manage social links & site configuration</p>
         </div>
-        <button onClick={startNew} style={{ ...btnStyle, background: 'var(--accent-primary)', color: '#000' }}>
+        <button onClick={startNew} style={{ ...btnStyle, background: 'var(--accent-primary)', color: 'var(--admin-action-ink)' }}>
           + Add Link
         </button>
       </div>
 
-      {msg && <div style={{ color: msg.startsWith('Error') ? '#ef4444' : '#10b981', marginBottom: '1rem', fontSize: '0.9rem' }}>{msg}</div>}
+      {msg && <div role="status" aria-live="polite" style={{ color: msg.startsWith('Error') ? 'var(--admin-danger-text)' : 'var(--admin-success-text)', marginBottom: '1rem', fontSize: '0.9rem' }}>{msg}</div>}
 
       {editing && (
-        <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', padding: '20px', marginBottom: '20px' }}>
+        <div style={{ background: 'var(--admin-subtle)', border: '1px solid var(--glass-border)', borderRadius: '12px', padding: '20px', marginBottom: '20px' }}>
           <h3 style={{ marginBottom: '15px', color: 'var(--accent-primary)' }}>{editing === 'new' ? 'New Social Link' : 'Edit Link'}</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
+          <div className="admin-form-grid" data-columns="2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
             <div>
               <label style={labelStyle}>Platform</label>
-              <select style={inputStyle} value={form.platform} onChange={e => setForm({ ...form, platform: e.target.value })}>
+              <select aria-label={"Platform"} style={inputStyle} value={form.platform} onChange={e => setForm({ ...form, platform: e.target.value })}>
                 <option value="">Select...</option>
                 {['linkedin', 'github', 'email', 'twitter', 'instagram', 'youtube', 'website'].map(p => (
-                  <option key={p} value={p} style={{ background: '#1a1a2e' }}>{p}</option>
+                  <option key={p} value={p} style={{ background: 'var(--admin-field)' }}>{p}</option>
                 ))}
               </select>
             </div>
             <div>
               <label style={labelStyle}>Label</label>
-              <input style={inputStyle} value={form.label} onChange={e => setForm({ ...form, label: e.target.value })} placeholder="Display name" />
+              <input aria-label={"Label"} style={inputStyle} value={form.label} onChange={e => setForm({ ...form, label: e.target.value })} placeholder="Display name" />
             </div>
             <div style={{ gridColumn: 'span 2' }}>
               <label style={labelStyle}>URL</label>
-              <input style={inputStyle} value={form.url} onChange={e => setForm({ ...form, url: e.target.value })} placeholder="https://..." />
+              <input aria-label={"URL"} style={inputStyle} value={form.url} onChange={e => setForm({ ...form, url: e.target.value })} placeholder="https://..." />
             </div>
           </div>
           <div style={{ display: 'flex', gap: '10px', marginTop: '15px' }}>
-            <button onClick={handleSave} style={{ ...btnStyle, background: 'var(--accent-primary)', color: '#000' }}>Save</button>
-            <button onClick={() => setEditing(null)} style={{ ...btnStyle, background: 'rgba(255,255,255,0.1)', color: '#fff' }}>Cancel</button>
+            <button onClick={handleSave} style={{ ...btnStyle, background: 'var(--accent-primary)', color: 'var(--admin-action-ink)' }}>Save</button>
+            <button onClick={() => setEditing(null)} style={{ ...btnStyle, background: 'var(--admin-subtle)', color: 'var(--text-primary)' }}>Cancel</button>
           </div>
         </div>
       )}
@@ -149,8 +123,8 @@ const SocialLinksEditor = () => {
         {items.map(item => (
           <div key={item.id} style={{
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-            padding: '15px 20px', background: 'rgba(255,255,255,0.04)', borderRadius: '10px',
-            border: '1px solid rgba(255,255,255,0.08)',
+            padding: '15px 20px', background: 'var(--admin-subtle)', borderRadius: '10px',
+            border: '1px solid var(--glass-border)',
             opacity: item.is_visible ? 1 : 0.4,
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -161,11 +135,11 @@ const SocialLinksEditor = () => {
               </div>
             </div>
             <div style={{ display: 'flex', gap: '8px' }}>
-              <button onClick={() => handleToggle(item.id)} style={{ ...btnStyle, background: item.is_visible ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)', color: item.is_visible ? '#10b981' : '#ef4444' }}>
+              <button onClick={() => handleToggle(item.id)} style={{ ...btnStyle, background: item.is_visible ? 'var(--admin-success-fill)' : 'var(--admin-danger-fill)', color: item.is_visible ? 'var(--admin-success-text)' : 'var(--admin-danger-text)' }}>
                 {item.is_visible ? 'Visible' : 'Hidden'}
               </button>
-              <button onClick={() => startEdit(item)} style={{ ...btnStyle, background: 'rgba(255,255,255,0.1)', color: '#fff' }}>Edit</button>
-              <button onClick={() => handleDelete(item.id)} style={{ ...btnStyle, background: 'rgba(239,68,68,0.15)', color: '#ef4444' }}>Delete</button>
+              <button onClick={() => startEdit(item)} style={{ ...btnStyle, background: 'var(--admin-subtle)', color: 'var(--text-primary)' }}>Edit</button>
+              <button onClick={() => handleDelete(item.id)} style={{ ...btnStyle, background: 'var(--admin-danger-fill)', color: 'var(--admin-danger-text)' }}>Delete</button>
             </div>
           </div>
         ))}

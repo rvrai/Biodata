@@ -20,7 +20,7 @@ export default function DatabaseRecovery({onReady}){
  const unlock=async event=>{event.preventDefault();setBusy(true);const provided=code;setCode('');const result=await request('unlock',provided);if(!activeRef.current)return;setBusy(false);if(result.state==='authorized'){setExpanded(false);pollRef.current=0;request('ensure').then(apply);}else apply(result);};
  const retry=()=>{clearTimeout(timerRef.current);pollRef.current=0;request('ensure').then(apply);};
  if(state==='active'||state==='checking'||state==='disabled')return null;
- return <aside aria-label="Owner database recovery" style={{maxWidth:440,margin:'16px auto',padding:16,border:'1px solid #414750',borderRadius:12,color:'var(--text-primary)'}}>
+ return <aside aria-label="Owner database recovery" className="admin-panel admin-recovery-panel">
   <div role="status" aria-live="polite">
    {state==='resuming'?'Database is resuming. Normal admin sign-in will be available when it is ready.':state==='billing-blocked'?'Recovery requires a billing action. No upgrade has been made.':state==='rate-limited'?'Recovery is temporarily rate limited. Try again later.':state==='owner-required'?'If the database is paused, an enrolled owner device or separate owner recovery code is required.':'Database recovery is unavailable. You can still use the provider dashboard.'}
   </div>

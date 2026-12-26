@@ -2,13 +2,14 @@ import {useEffect,useRef,useState,lazy,Suspense} from 'react';
 import {Routes,Route,Navigate} from 'react-router-dom';
 import {supabase,recoveryMode} from '../lib/supabase';
 import DatabaseRecovery from './DatabaseRecovery';
+import AdminTheme from './AdminTheme';
 import {consumeResetCompleted} from '../lib/passwordRecovery.mjs';
 const AdminLogin=lazy(()=>import('./AdminLogin'));
 const AdminDashboard=lazy(()=>import('./AdminDashboard'));
 const AdminPasswordReset=lazy(()=>import('./AdminPasswordReset'));
 const returnedFromReset=!recoveryMode&&consumeResetCompleted();
 const resetSignOut=returnedFromReset?supabase.auth.signOut({scope:'local'}).catch(()=>{}):Promise.resolve();
-const Placeholder=()=> <div role="status" aria-live="polite" style={{minHeight:'100vh',background:'#20242a',color:'#fff',display:'grid',placeItems:'center'}}>Verifying access…</div>;
+const Placeholder=()=> <main id="main" className="admin-verifying" role="status" aria-live="polite">Verifying access…</main>;
 function NormalAdminRoutes(){
  const [status,setStatus]=useState('checking');
  const refreshRef=useRef(()=>{});
@@ -52,9 +53,9 @@ function NormalAdminRoutes(){
 
 export default function AdminRoutes(){
  // A recovery-token client can never expose normal admin navigation/dashboard.
- if(recoveryMode)return <Suspense fallback={<Placeholder/>}><Routes>
+ if(recoveryMode)return <AdminTheme recovery><Suspense fallback={<Placeholder/>}><Routes>
   <Route path="reset-password" element={<AdminPasswordReset callback/>}/>
   <Route path="*" element={<Navigate to="/admin/reset-password" replace/>}/>
- </Routes></Suspense>;
- return <NormalAdminRoutes/>;
+ </Routes></Suspense></AdminTheme>;
+ return <AdminTheme><NormalAdminRoutes/></AdminTheme>;
 }
