@@ -43,6 +43,7 @@ export default defineConfig({
         // Never precache the server-side data fallback or heavy binary assets
         globIgnores: ['**/cache/data.json', '**/cache/data.md', '**/Raj_Vaibhav_Rai_Android.pdf'],
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/(?:llms\.txt|robots\.txt|sitemap\.xml)(?:\?|$)/],
         runtimeCaching: [
           {
             // The /cache/data.json fallback must always come fresh from the server
@@ -97,6 +98,6 @@ export default defineConfig({
     }
   },
   define: {
-    'import.meta.env.VITE_SITE_URL': JSON.stringify('https://rajvaibhavrai.site')
+    'import.meta.env.VITE_SITE_URL': JSON.stringify('https://rajvaibhavrai.in')
   }
 })

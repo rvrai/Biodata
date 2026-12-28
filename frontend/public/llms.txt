@@ -1,0 +1,19 @@
+# Raj Vaibhav Rai — Senior Android Developer
+
+> Official portfolio of Raj Vaibhav Rai (Raj Vaibhav / RV Rai / राज वैभव राय), a senior software developer based in Noida, India, with 7+ years of Android development experience in Kotlin and Java.
+
+Raj specializes in Android SDK, Jetpack Compose, Clean Architecture, MVVM, Coroutines, Flow, Room and mobile feature delivery. His experience includes building field-sales and ordering modules at Rupyz, Android parental-control modules at TechAhead and cross-platform integration. He is open to mobile engineering leadership, technical project delivery and product management opportunities as a career transition.
+
+## Portfolio
+
+- [Official portfolio](https://rajvaibhavrai.in/): Professional profile and project experience.
+- [About](https://rajvaibhavrai.in/#about): Background and engineering focus.
+- [Projects](https://rajvaibhavrai.in/#projects): Published project examples.
+- [Experience](https://rajvaibhavrai.in/#experience): Work history and contribution details.
+- [Skills](https://rajvaibhavrai.in/#skills): Technical skills.
+- [Contact](https://rajvaibhavrai.in/#contact): Contact and professional inquiries.
+
+## Public professional profiles
+
+- [GitHub](https://github.com/rvrai): Public software repositories.
+- [LinkedIn](https://in.linkedin.com/in/rvrai): Professional profile.

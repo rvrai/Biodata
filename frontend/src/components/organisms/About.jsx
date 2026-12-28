@@ -109,6 +109,12 @@ const About = () => {
           <p style={{ fontSize: '1.15rem', color: 'var(--text-secondary)', lineHeight: '1.8' }}>
             {profile?.bio || "I'm a Senior Android Developer with over 7 years of experience building scalable, high-performance mobile applications. I care deeply about clean architecture, modern Android components, and delivering user-centric products."}
           </p>
+          <p style={{ fontSize: '1.15rem', color: 'var(--text-secondary)', lineHeight: '1.8', marginTop: '1rem' }}>
+            I’m Raj Vaibhav Rai (राज वैभव राय). My experience is in Android engineering and feature delivery. I am also open to technical project delivery and product management opportunities as a career transition.
+          </p>
+          <p style={{ color: 'var(--text-secondary)', lineHeight: '1.8' }}>
+            <a href="https://github.com/rvrai">GitHub</a> · <a href="https://in.linkedin.com/in/rvrai">LinkedIn</a>
+          </p>
         </div>
       </div>
 
